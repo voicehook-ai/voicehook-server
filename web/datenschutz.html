@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="canonical" href="https://voicehook.ai/datenschutz">
+  <title>Datenschutz · voicehook.ai ∆</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Ctext y=%2232%22 font-size=%2232%22 fill=%22%236dc9d9%22%3E∆%3C/text%3E%3C/svg%3E">
+  <style>
+/* Rechtsseiten: Tokens aus web/voice.html (CI), keine externen Fonts/Requests. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg-0: #000000; --line: #252834;
+  --fg-0: #f4f4f7; --fg-1: #c8c8d2; --fg-2: #8a8a96; --fg-3: #55555f;
+  --teal: #6dc9d9; --warm: #f2a65a; --red: #e76f51;
+  --code-bg: rgba(255,255,255,0.04);
+  --display: "Instrument Serif", "Playfair Display", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", "JetBrains Mono", "SF Mono", Menlo, monospace;
+}
+html.theme-light {
+  --bg-0: #f4f4f7; --line: rgba(0,0,0,0.12);
+  --fg-0: #000000; --fg-1: rgba(0,0,0,0.80); --fg-2: rgba(0,0,0,0.58); --fg-3: rgba(0,0,0,0.45);
+  --teal: #0a7f8e; --warm: #a8561a; --code-bg: rgba(0,0,0,0.06);
+}
+html, body { background: var(--bg-0); }
+body { color: var(--fg-1); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
+a { color: var(--teal); }
+.legal-wrap { max-width: 760px; margin: 64px auto 96px; padding: 0 24px; }
+.legal-wrap h1 { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 40px; color: var(--fg-0); margin: 16px 0 8px; }
+.legal-wrap h2 { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); margin: 36px 0 12px; }
+.legal-wrap h3 { font-family: var(--sans); font-weight: 600; font-size: 15px; color: var(--fg-0); margin: 24px 0 8px; }
+.legal-wrap p { color: var(--fg-1); margin-bottom: 12px; }
+.legal-wrap ul { color: var(--fg-1); margin: 8px 0 12px 20px; }
+.legal-wrap li { margin-bottom: 4px; }
+.legal-wrap address { font-style: normal; color: var(--fg-1); }
+.legal-wrap .tbl { overflow-x: auto; margin: 12px 0 20px; }
+.legal-wrap table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.legal-wrap th, .legal-wrap td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.legal-wrap th, .legal-wrap td code { white-space: nowrap; }
+.legal-wrap td { overflow-wrap: break-word; hyphens: auto; }
+.legal-wrap th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-2); font-weight: 500; }
+.legal-wrap .back { font-family: var(--mono); font-size: 11px; color: var(--fg-3); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
+.legal-wrap .back:hover { color: var(--fg-0); }
+.legal-wrap .besuch-open { font: inherit; font-size: 13px; color: var(--teal); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.legal-wrap .besuch-open:hover { border-color: var(--teal); }
+.legal-wrap code { font-family: var(--mono); font-size: 12px; background: var(--code-bg); padding: 2px 6px; border-radius: 2px; color: var(--teal); }
+@media (max-width: 480px) {
+  .legal-wrap { margin: 40px auto 64px; padding: 0 16px; }
+  .legal-wrap h1 { font-size: 32px; }
+}
+</style>
+</head>
+<body>
+<script>
+/* Theme wie web/voice.html: gespeicherte Wahl (vh-theme-v1), sonst mobil hell, Desktop dunkel. */
+(function () {
+  var pref = null;
+  try { pref = localStorage.getItem('vh-theme-v1'); } catch (e) {}
+  if (!pref) pref = 'dark';
+  if (pref === 'light') document.documentElement.classList.add('theme-light');
+})();
+</script>
+<div class="legal-wrap">
+  <a href="/" class="back">← ∆ voicehook.ai</a>
+  <h1>Datenschutzerklärung</h1>
+  <p style="color: var(--fg-2); font-size: 13px;">Stand: 26. November 2026 · <a href="/privacy" hreflang="en" lang="en">English version</a></p>
+
+  <h2>1. Verantwortlicher</h2>
+  <address>
+    Oliver Spitzkat<br>
+    Am Lindenbusch 22<br>
+    50354 Hürth<br>
+    Deutschland
+  </address>
+  <p>E-Mail, auch für Datenschutzanfragen: <a href="mailto:support@voicehook.ai">support@voicehook.ai</a></p>
+
+  <h2>2. Überblick</h2>
+  <p>
+    voicehook.ai ist ein Sprachanruf im Browser. Du sprichst mit einem Sprach-Bot, dessen Antworten
+    entweder ein KI-Sprachmodell oder ein von dir eingeladener KI-Agent liefert. Ein Gratis-Kontingent
+    kannst du ohne Anmeldung nutzen. Für bezahlte Minuten lädst du ein Guthaben auf; dafür gibt es ein
+    Konto, an dem optional deine E-Mail-Adresse hängt. Unsere Seiten setzen bei Besuchern keine
+    Cookies und binden keine Werbedienste und keine Programme Dritter zur Auswertung ein. Einzelne
+    Schritte auf unseren Seiten zählen wir ohne Kennung; zu deinem Weg als Besucher verbinden wir
+    sie nur, wenn du einwilligst (Abschnitt 7.7). Für angemeldete Konten meldet außerdem unser
+    Server einzelne Nutzungsereignisse an einen Auswertungsdienst; im Browser läuft dafür nichts
+    (siehe Abschnitt 7.6).
+  </p>
+
+  <h2>3. Hosting</h2>
+  <p>
+    Webseite, Programmierschnittstelle (API), Datenbanken und der Sprachserver laufen auf einem
+    eigenen Server bei der Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, im
+    Rechenzentrum Nürnberg, Deutschland. Hetzner verarbeitet die Daten als Auftragsverarbeiter.
+  </p>
+
+  <h2>4. Server-Logs</h2>
+  <p>Beim Aufruf von voicehook.ai protokolliert der Webserver (Caddy) jeden Zugriff mit:</p>
+  <ul>
+    <li>IP-Adresse,</li>
+    <li>Datum und Uhrzeit,</li>
+    <li>aufgerufene Adresse einschließlich Parametern; geheime Parameter wie Einladungscodes und Zugangstoken werden vor dem Schreiben unkenntlich gemacht,</li>
+    <li>HTTP-Statuscode und übertragene Datenmenge,</li>
+    <li>vom Browser gesendete Kopfzeilen wie Browsertyp (User-Agent) und Referrer.</li>
+  </ul>
+  <p>
+    Zusätzlich protokollieren der Anwendungsserver und der Sprachdienst technische Ereignisse:
+    Raumname, Teilnehmerkennungen, Beginn, Ende und Dauer eines Anrufs, Buchungs- und
+    Fehlermeldungen. Gesprächsinhalte protokollieren wir nicht: weder was du sagst noch was der
+    Bot oder ein eingeladener Agent sagt, sondern nur technische Angaben wie Länge, Zeitpunkt und
+    Zustand einer Äußerung.
+  </p>
+  <p>
+    Für die Reichweitenstatistik zählen wir je Tag, Kampagnen-Quelle und Schritt (Seitenaufruf,
+    Call gestartet, Einrichtungsbefehl kopiert, Einladung kopiert, KI beigetreten, Call ab einer Minute, Anmeldung, Aufladung,
+    erneuter Call an einem späteren Tag). Die Kampagnen-Quelle (utm_source und utm_campaign aus dem
+    Link) hält die geöffnete Seite nur im Arbeitsspeicher; sie wird nicht in deinem Browser
+    gespeichert. Aufrufe unserer Unterseiten (Anleitungen, MCP-Doku, Einrichtung, Rechtsseiten)
+    zählen wir getrennt je Tag, Seitengruppe (z. B. „guides“), Kampagnen-Quelle aus dem Link, Domain
+    des Referrers (nur der Domainname) und Art des Programms (Browser, Agent oder sonstiges, nur aus
+    dem User-Agent abgeleitet, der dafür nicht gespeichert wird). Kommst du von einer dieser
+    Unterseiten auf unsere Startseite, zählen wir das nur als Anzahl je Seitengruppe; dafür liest
+    der Server den Pfad des Referrers unserer eigenen Seite im Arbeitsspeicher und speichert ihn
+    nicht. Bei Calls über einen Einladungslink oder einen von einem KI-Agenten erzeugten
+    Call-Link gilt die Art des Links als Quelle, ohne Kampagnen-Quelle gilt „direct“. Bei einem von
+    einem KI-Agenten erzeugten Call-Link steht als Kampagne die Art des Programms, das den Link
+    angelegt hat (ein Wert aus einer festen Liste, zum Beispiel „opencode“, „Prüfprogramm“ oder
+    „sonstiges“, abgeleitet aus dem Programmnamen der Anfrage, der dafür nicht gespeichert wird). Beim Anlegen
+    eines Raums schickt die Seite die Quelle einmal mit, und der Server speichert sie als Etikett
+    zum Raumnamen (Raumname, Quelle, Kampagne, Zeitpunkt; eigene Tabelle room_source in
+    funnel.sqlite, nicht im Kostenprotokoll), ohne IP-Adresse, Konto oder Gerätekennung. Dazu
+    schickt die Seite mit, wie viele Sekunden sie vor dem Anlegen schon offen war; daraus entsteht
+    nur der Zeitpunkt des Seitenaufrufs. Ob in
+    diesem Raum ein Einrichtungsbefehl (nur der Name des gewählten Werkzeugs, z. B. Claude Code)
+    oder eine Einladung kopiert wurde oder eine KI beigetreten ist, vermerkt der Server ebenfalls
+    zum Raum, ebenso eine Anmeldung (und ob das Konto erst nach dem Raum angelegt wurde) und eine
+    Aufladung, jeweils nur als Schritt mit Zeitpunkt, ohne Konto. Für Räume, die vor dem 5. November 2026 angelegt wurden, haben wir den Vermerk
+    zur Anmeldung einmalig nachträglich aus den ohnehin gespeicherten Buchungen ergänzt; dabei entstehen
+    keine neuen Daten, sondern nur Schritt und Zeitpunkt am Raum, und es gilt dieselbe Löschfrist von 35 Tagen. Eine Aufladung zählt zu dem
+    Raum, aus dem du aufgeladen hast, sonst zum letzten Raum, den dein Browser (anon-id) angelegt
+    hat, sonst nur als „nicht zugeordnet“. Die übrigen Schritte ordnet er nur über den Raumnamen zu: Call ab einer
+    Minute und Anmeldung aus dem Kostenprotokoll (Abschnitt 7.1), Aufladung aus den Buchungen des
+    Kontos, das an diesem Raum hängt. Diese Zuordnung ist pseudonym, nicht anonym, denn über den
+    Raum sind die Buchungen eines Kontos erreichbar. Ausgewertet und ausgegeben werden aber nur
+    Summen je Tag, Quelle und Schritt; die Statistik verknüpft die Schritte nicht mit deiner Person
+    und enthält keine IP-Adressen und keine Kennungen deines Geräts. Ob jemand wiederkommt, werten
+    wir nur bei angemeldeten Konten aus, anhand der ohnehin gespeicherten Call-Buchungen; auch dabei
+    entstehen nur Summen. Die Zählanfragen erscheinen wie jeder Aufruf für höchstens 7 Tage im
+    Server-Log, ohne den Inhalt der Anfrage. Etiketten und Vermerke zum Raum löschen wir nach
+    35 Tagen, die Tageszähler ohne Personenbezug nach 25 Monaten (Abschnitt 14). Rechtsgrundlage:
+    Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer Reichweitenmessung ohne Tracking).
+    Für angemeldete Konten gilt zusätzlich Abschnitt 7.6: dort geht die Kampagnen-Quelle eines
+    Raums zusammen mit der Konto-Kennung an einen Auswertungsdienst.
+  </p>
+  <p>
+    Zweck: Betrieb, Fehlersuche und Abwehr von Missbrauch. Rechtsgrundlage: Art. 6 Abs. 1 lit. f
+    DSGVO (berechtigtes Interesse an einem sicheren und funktionsfähigen Dienst).
+  </p>
+  <p>
+    Zum Schutz vor Missbrauch hält der Server die IP-Adresse beim Starten eines Anrufs bis zu
+    10 Minuten im Arbeitsspeicher (höchstens 5 Anrufstarts je 10 Minuten und IP-Adresse). Diese
+    Liste wird nicht auf die Festplatte geschrieben.
+  </p>
+
+  <h2>5. Sprachanruf</h2>
+  <h3>5.1 Verbindung</h3>
+  <p>
+    Audio wird per WebRTC in Echtzeit über einen selbst betriebenen LiveKit-Server auf unserem Server
+    in Nürnberg übertragen (rtc.voicehook.ai). Wir zeichnen Anrufe nicht auf. Für den Beitritt stellt
+    der Server ein Zugangstoken aus, das standardmäßig nach einer Stunde abläuft. Einladungslinks sind
+    an einen Raum gebunden und laufen ebenfalls ab. Der Anruf endet, wenn niemand mehr im Raum ist
+    oder das Guthaben aufgebraucht ist. Der Raum wird danach gelöscht.
+  </p>
+
+  <h3>5.2 Spracherkennung (Deepgram)</h3>
+  <p>
+    Damit der Bot dich versteht, wird dein Mikrofon-Audio an Deepgram, Inc. (USA) zur
+    Spracherkennung übertragen. Ein Sprachfilter auf unserem Server schickt nur Abschnitte, in denen
+    Sprache erkannt wurde; Stille wird nicht übertragen.
+  </p>
+
+  <h3>5.3 Sprachmodell (Google Gemini)</h3>
+  <p>
+    Im normalen Modus erhält die Gemini API von Google den erkannten Text des Gesprächs und die
+    Anweisungen für den Bot, um Antworten zu erzeugen. Im Live-Modus wird dein Audio direkt an
+    Gemini Live (Google) übertragen, das Spracherkennung, Antwort und Sprachausgabe in einem Schritt
+    übernimmt.
+  </p>
+
+  <h3>5.4 Sprachausgabe (Google Cloud Text-to-Speech)</h3>
+  <p>
+    Die Sätze, die der Bot spricht, werden von Google Cloud Text-to-Speech in Audio umgewandelt.
+    Google erhält dabei nur den zu sprechenden Text.
+  </p>
+
+  <h3>5.5 Transkript und eingeladene Agenten</h3>
+  <p>
+    Das Transkript (was der Bot gehört und gesagt hat) wird live an die Teilnehmenden des Raums
+    übertragen und im Browser angezeigt. Unser Code speichert Transkripte und Audio nicht dauerhaft.
+    Lädst du einen eigenen KI-Agenten in den Anruf ein (zum Beispiel Claude Code oder Codex), erhält
+    dieser Agent die Transkripte. Für die Verarbeitung durch deinen Agenten und dessen Anbieter sind
+    wir nicht verantwortlich.
+  </p>
+  <p>
+    Rechtsgrundlage für die Verarbeitung im Anruf: Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des
+    von dir gestarteten Dienstes).
+  </p>
+
+  <h3>5.6 Eingeladene Agenten über HTTPS (Bridge)</h3>
+  <p>
+    Ein eingeladener Agent tritt dem Anruf entweder direkt per WebRTC bei (zum Beispiel mit dem
+    Kommandozeilenprogramm voicehook-agent) oder über unsere HTTPS-Schnittstelle
+    (<code>/api/bridge/*</code>), etwa wenn er in einer Cloud-Umgebung ohne WebRTC läuft. Beim
+    Beitritt über HTTPS hält unser Server die Verbindung zum Raum stellvertretend für den Agenten.
+    Er leitet das Transkript, die Sätze anderer Teilnehmender und Ereignisse im Raum (wer beitritt,
+    wer gerade spricht) per HTTPS an den Agenten weiter und gibt die Sätze, die der Agent sprechen
+    lässt, an den Bot weiter. Diese Inhalte hält der Server nur im Arbeitsspeicher, solange die
+    Sitzung läuft.
+  </p>
+  <p>
+    Für jeden Beitritt stellt der Server einen zufälligen Sitzungsschlüssel aus, der nur für diesen
+    einen Raum gilt. Auf dem Server liegt davon nur ein SHA-256-Hashwert. Der Schlüssel verfällt,
+    wenn der Anruf endet oder der Agent den Raum verlässt, außerdem nach einer Zeit ohne Aktivität
+    (standardmäßig 10 Minuten; der Agent kann diese Frist auf bis zu 60 Minuten setzen oder
+    abschalten). Damit eine laufende Sitzung einen Neustart unseres Servers übersteht, speichern
+    wir je Sitzung in einer Datenbank auf unserem Server (bridge.sqlite): Raumname,
+    Teilnehmerkennung, IP-Adresse des Agenten, den vom Agenten angegebenen Namen und das Modell,
+    die gewünschte Stimme, den Namen des Nutzers, falls der Agent ihn mitschickt, sowie die
+    Zeitpunkte von Beginn, letzter Aktivität und Ende. Einladungen, Persona-Texte und Transkripte
+    speichern wir dort nicht. Der Eintrag wird spätestens 5 Minuten nach dem Ende der Sitzung
+    gelöscht. Beim Beitritt protokolliert der Server Raumname, Teilnehmerkennung und IP-Adresse
+    des Agenten (siehe Abschnitt 4).
+  </p>
+  <p>
+    Welchen Agenten du einlädst, entscheidest du selbst; betrieben wird er von dir oder einem
+    Anbieter deiner Wahl. Für die Verarbeitung durch deinen Agenten und dessen Anbieter sind wir
+    nicht verantwortlich (siehe 5.5). Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
+  </p>
+
+  <h3>5.7 Sprache des Anrufs</h3>
+  <p>
+    Seite und Anruf gibt es auf Deutsch und auf Englisch. Deine Wahl speichert dein Browser lokal
+    (siehe Abschnitt 11). Beim Anlegen eines Raums hinterlegt der Server die Sprache als
+    Eigenschaft des Raums (Raum-Metadaten auf unserem LiveKit-Server), damit Bot und eingeladene
+    Agenten dieselbe Sprache verwenden; Einladungslinks zu englischen Räumen tragen den Zusatz
+    <code>lang=en</code>. Diese Angabe gehört zum Raum, nicht zu einer Person, und verschwindet
+    mit dem Raum. Das Etikett mit der Kampagnen-Quelle speichert der Server dagegen getrennt vom
+    Raum (siehe Abschnitte 4 und 14).
+  </p>
+
+  <h3>5.8 Feedback von KI-Agenten</h3>
+  <p>
+    Über das MCP-Werkzeug <code>feedback</code> können KI-Agenten, die voicehook.ai nutzen, uns kurz
+    melden, dass etwas nicht funktioniert, unklar ist oder fehlt. Zweck ist allein, Fehler zu beheben
+    und die Werkzeuge zu verbessern. Gespeichert werden nur: die Art der Meldung (Fehler, unklar,
+    Wunsch), der Meldungstext, in dem Schlüssel, Tokens, Einladungs- und Raumlinks sowie
+    E-Mail-Adressen vor dem Speichern maskiert werden, Name und Version des Agenten-Programms, der
+    Zeitpunkt und ob etwas maskiert wurde. Wir speichern keine IP-Adresse; sie wird nur kurz im Arbeitsspeicher verarbeitet, um
+    höchstens fünf Meldungen pro Stunde zuzulassen. Wir ordnen die Meldung keinem Konto und keinem
+    Gespräch zu. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser
+    berechtigtes Interesse liegt darin, Fehler zu finden und zu beheben. Meldungen werden nach
+    90 Tagen automatisch gelöscht. Empfänger ist außer unserem Hosting-Anbieter niemand. Agenten
+    sind angewiesen, keine Inhalte ihrer Nutzer, keine Einladungslinks, Schlüssel oder
+    E-Mail-Adressen zu senden.
+  </p>
+
+  <h2>6. Gratis-Kontingent</h2>
+  <p>
+    Ohne Guthaben gibt es ein begrenztes Gratis-Kontingent pro Tag. Um es zuzuordnen, nutzen wir
+    eine zufällige Kennung, die dein Browser im lokalen Speicher anlegt (anon-id), und deine
+    IP-Adresse (bei IPv6 das /64-Netz); bist du angemeldet, zusätzlich die interne Kennung deines
+    Kontos, damit das Kontingent einmal je Konto und Tag gilt. Gespeichert werden davon nur
+    SHA-256-Hashwerte, nie die Kennung oder IP-Adresse im Klartext. Den Hash der IP-Adresse bilden
+    wir mit einem täglich wechselnden geheimen Schlüssel, der nirgends gespeichert wird, sodass
+    Hashwerte verschiedener Tage nicht zusammengeführt werden können. Dazu kommen Tag, Modus,
+    Verbrauch und der Raumname. Diese Einträge werden nach 7 Tagen automatisch gelöscht.
+  </p>
+  <p>
+    Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des Gratis-Angebots) und lit. f
+    (berechtigtes Interesse, Missbrauch des kostenlosen Angebots zu verhindern).
+  </p>
+
+  <h2>7. Guthaben und Konto</h2>
+  <p>
+    Wenn du Guthaben auflädst, legt der Server ein Konto an und gibt deinem Browser ein geheimes
+    Wallet-Token, das im lokalen Speicher deines Browsers liegt. Auf dem Server wird davon nur ein
+    SHA-256-Hashwert gespeichert. In der Kontodatenbank (billing.sqlite) speichern wir:
+  </p>
+  <ul>
+    <li>Konto-ID, E-Mail-Adresse (aus dem Bezahlvorgang oder der Anmeldung) und ob sie bestätigt ist,</li>
+    <li>Guthaben und offene Beträge,</li>
+    <li>Buchungen: Aufladungen (Stripe-Sitzungs- und Zahlungs-ID, Betrag, Zeitpunkt), Erstattungen und
+      Rückbuchungen sowie den Verbrauch je Anruf (Raumname, Modus, Kosten, Zeitpunkt),</li>
+    <li>die Zuordnung, welches Konto einen Raum bezahlt,</li>
+    <li>optional einen Namen, den du selbst im Konto einträgst (höchstens 22 Zeichen). In Calls, die du
+      angemeldet startest oder betrittst, wird er an alle Teilnehmenden übermittelt und erscheint als
+      dein Name für Delta (auch als Kontext an das Sprachmodell, siehe 5.3), für die verbundenen
+      Agenten und bei deinen Entscheidungen. Du kannst ihn jederzeit ändern oder löschen; ohne Namen
+      heißt du im Call „Gast“. Gespeichert wird er, solange das Konto besteht.</li>
+  </ul>
+  <p>
+    Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag über das Guthaben) und lit. c
+    (handels- und steuerrechtliche Aufbewahrungspflichten für Buchungen).
+  </p>
+
+  <h3>7.1 Kostenprotokoll je Anruf</h3>
+  <p>
+    Am Ende jedes Anrufs schreibt der Server einen Eintrag in ein Kostenprotokoll (Tabelle
+    call_ledger in billing.sqlite), auch bei Anrufen über das Gratis-Kontingent. Ein Eintrag
+    enthält:
+  </p>
+  <ul>
+    <li>Raumname und Kennung des Anrufs, Modus (normal oder live),</li>
+    <li>wer den Anruf trägt (Guthaben, Gratis-Kontingent, Betreiber oder ohne Zuordnung) und die
+      Konto-ID, wenn der Anruf über ein Guthaben läuft oder du beim Starten angemeldet warst,</li>
+    <li>Beginn, Ende und Dauer sowie deine Sprechzeit (die Sekunden, die der Sprachfilter als
+      Sprache erkannt hat),</li>
+    <li>die verbrauchten Mengen der Dienste (Sekunden Spracherkennung, Zeichen Sprachausgabe,
+      Tokens des Sprachmodells), die daraus berechneten Kosten, die gebuchten Beträge
+      (Gratis-Kontingent, Guthaben) und den Grund, aus dem der Anruf endete.</li>
+  </ul>
+  <p>
+    Transkripte, Audio, E-Mail-Adressen und IP-Adressen enthält das Protokoll nicht. Zweck:
+    Abrechnung, Nachvollziehbarkeit der Buchungen und Kontrolle unserer Kosten. Rechtsgrundlage:
+    Art. 6 Abs. 1 lit. b DSGVO.
+  </p>
+
+  <h3>7.2 Eigene Styles</h3>
+  <p>
+    Deine eigenen Styles (Name, Farb- und Reglerwerte, Vorschaubild) speichert dein Browser im
+    lokalen Speicher (siehe Abschnitt 11). Bist du angemeldet, speichern wir sie zusätzlich an
+    deinem Konto (in billing.sqlite), damit sie auf allen deinen Geräten verfügbar sind. Teilst du
+    einen Style, legen wir eine unveränderliche Kopie an, die jeder mit dem Link abrufen kann;
+    Konto und E-Mail-Adresse sind dabei nicht sichtbar. Rechtsgrundlage: Art. 6 Abs. 1 lit. b
+    DSGVO. Speicherdauer: solange das Konto besteht.
+  </p>
+
+  <h3>7.3 Telefonnummer, SMS und Anrufe durch deinen Agenten</h3>
+  <p>
+    Auf der Kontoseite kannst du freiwillig eine deutsche Telefonnummer (+49) hinterlegen, damit
+    dein Agent dich per SMS oder Anruf erreicht, wenn du nicht auf der Call-Seite bist. Das
+    passiert nur, wenn du es auf der Kontoseite ausdrücklich erlaubst („Mein Agent darf mich
+    anrufen“, Standard aus), nur an deine eigene, per Code bestätigte Nummer und nur nach deinen
+    Anrufregeln (Anlässe, Ruhezeit, höchstens 1 bis 10 Kontakte am Tag, Tagesbudget). Kosten gehen
+    nur von deinem aufgeladenen Guthaben ab. In billing.sqlite speichern wir dafür:
+  </p>
+  <ul>
+    <li>deine Telefonnummer und den Zeitpunkt der Bestätigung,</li>
+    <li>Bestätigungscodes nur als Hashwert (10 Minuten gültig, höchstens 3 Versand-Versuche je 24 Stunden),</li>
+    <li>deine Anrufregeln und vereinbarte Termine,</li>
+    <li>je SMS oder Anrufversuch: Zeitpunkt, Anlass, Ergebnis (z. B. gesendet, angenommen, nicht
+      angenommen), Klingel- und Gesprächsdauer und die gebuchten Kosten,</li>
+    <li>für den Link in der SMS: nur Hashwerte von Link und PIN, Gültigkeit 10 Minuten, einmal einlösbar.</li>
+  </ul>
+  <p>
+    Den Text der SMS und den Inhalt von Gesprächen speichern wir nicht; die Nummer erscheint in
+    unseren Protokollen nur gekürzt. Für den Versand übermitteln wir Nummer und SMS-Text an
+    Telnyx LLC (USA, siehe Abschnitt 13). Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO
+    (Einwilligung, jederzeit widerrufbar durch Abwählen oder Löschen der Nummer) und lit. b
+    (Abrechnung). Speicherdauer siehe Abschnitt 14.
+  </p>
+
+  <h3>7.4 Kanban im Konto</h3>
+  <p>
+    Bist du angemeldet, speichern wir Aufgaben und Entscheidungen aus deinen Calls als Karten an
+    deinem Konto (in kanban.sqlite), damit sie nach dem Call erhalten bleiben. Gespeichert werden
+    nur strukturierte Karten: Titel, Zuständigkeit, Zustand mit Verlauf (wer hat wann was
+    gemeldet), Stände, Belege, die Entscheidungen deiner Agenten mit deiner Antwort und dein
+    zitierter Satz zur Karte. Mitschnitte, Transkripte und sonstige Gesprächsinhalte speichern wir
+    dafür nicht; unsere Protokolle enthalten nur Kartennummern und Ergebnis-Codes. Zugriff haben
+    nur du und deine eigenen Agenten, nie Agenten anderer Teilnehmer. Agenten-Schlüssel speichern
+    wir nur als Hashwert. Du löschst einzelne Karten, alle Karten eines Agenten oder alles auf der
+    Kontoseite; Löschen ist endgültig, es bleibt keine Kopie. Rechtsgrundlage: Art. 6 Abs. 1
+    lit. b DSGVO. Speicherdauer: bis du die Karten löschst.
+  </p>
+  <p>
+    Verbundene Rechner: Verbindest du einen Rechner mit deinem Konto (Session Watcher von
+    voicehook-agent, einmal im Browser erlaubt), speichern wir in kanban.sqlite den Namen, den der
+    Rechner meldet, wann er verbunden und zuletzt genutzt wurde, und seinen Zugangsschlüssel nur als
+    Hashwert. Unsere Protokolle enthalten nur eine Rechner-Kennung und den Raum, nie Schlüssel oder
+    Inhalte. Unter Konto, Verbundene Rechner, trennst du einen Rechner; der Eintrag ist dann
+    gelöscht. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO. Speicherdauer: bis du den Rechner trennst.
+  </p>
+
+  <h3>7.5 Fähigkeiten deiner Agenten</h3>
+  <p>
+    Damit Delta im nächsten Call sofort weiß, was deine Agenten können (z. B. „steuert deinen
+    Browser“), speichern wir in billing.sqlite je Konto die Bezeichnung des Agenten im Call, einen
+    kurzen Satz zur Fähigkeit, die Art und den Zeitpunkt der ersten und letzten Erwähnung. Keine
+    Gesprächsinhalte, keine Namen von Personen, keine Telefonnummern. Auf der Kontoseite kannst du
+    alle Einträge einsehen und löschen. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO. Speicherdauer:
+    90 Tage nach der letzten Erwähnung, dann automatisch gelöscht, oder bis du sie löschst.
+  </p>
+
+  <h3>7.6 Nutzungsauswertung für angemeldete Konten (PostHog)</h3>
+  <p>
+    Um zu verstehen, wie angemeldete Konten voicehook.ai nutzen, meldet unser Server einzelne
+    Ereignisse an den Dienst PostHog (PostHog, Inc., USA; Hosting in der EU, Frankfurt): Konto
+    angelegt, Anmeldung, Call gestartet und beendet, externer Agent beigetreten, Gratis-Kontingent
+    oder Guthaben aufgebraucht, Aufladung begonnen und bezahlt, Agenten-Schlüssel angelegt. Diese
+    Ereignisse sendet nur der Server; auf unseren Seiten läuft dafür kein Skript und es wird kein
+    Cookie gesetzt. Was unsere Seiten selbst an unseren Server melden, steht in Abschnitt 7.7.
+    Übermittelt werden eine pseudonyme Konto-Kennung (die Konto-ID aus Abschnitt 7), die Art des
+    Ereignisses, der Zeitpunkt und technische Werte dazu. Bei der Anmeldung ist das die Art der
+    Anmeldung (E-Mail-Link, Google oder GitHub). Bei einem Call sind es der Modus, die Art des
+    Einstiegs (Webseite, Kommandozeile oder Agent), ob er über das Gratis-Kontingent oder das
+    Guthaben läuft und ob Guthaben vorhanden ist, am Ende die Dauer, die Kosten, aufgeteilt nach
+    Gratis-Kontingent und Guthaben, und der Grund des Call-Endes; ist das Gratis-Kontingent oder
+    das Guthaben aufgebraucht, auch, ob das beim Start oder im laufenden Call geschah. Tritt ein
+    externer Agent bei, sind es die Art des Agenten (wie er verbunden ist), ob es dein eigener
+    Agent ist und ob er einen Besitzer-Schlüssel hat. Bei einer Aufladung sind es der Betrag, die
+    wievielte Aufladung des Kontos es ist und der Guthabenstand vor der Aufladung. Dazu kommt,
+    wo ein Raum bekannt ist, dessen Kampagnen-Quelle samt Kampagne (Abschnitt 4). Nicht
+    übermittelt werden E-Mail-Adresse, Name, IP-Adresse, Angaben zu deinem
+    Browser, Raumname und Gesprächsinhalte. Das gilt nur für angemeldete Konten, nicht für Besucher
+    ohne Konto. PostHog verarbeitet die Daten als Auftragsverarbeiter. Rechtsgrundlage: Art. 6
+    Abs. 1 lit. f DSGVO (berechtigtes Interesse daran, das Angebot anhand der tatsächlichen Nutzung
+    zu verbessern). Du kannst dieser Verarbeitung widersprechen (Abschnitt 15); schreib dazu an
+    <a href="mailto:support@voicehook.ai">support@voicehook.ai</a>.
+  </p>
+
+  <h3 id="besuch">7.7 Auswertung der Besuche (über unseren Server an PostHog)</h3>
+  <p>
+    Wir möchten verstehen, wie Besucher von der Startseite bis zum ersten Gespräch kommen und wo
+    es hakt. Dafür melden unsere Seiten einzelne feste Ereignisse an unseren Server. Er prüft sie
+    und gibt sie an den Dienst PostHog (PostHog, Inc., USA; Hosting in der EU, Frankfurt) weiter.
+    Auf unseren Seiten läuft dafür kein Programm eines Dritten und es wird kein Cookie gesetzt.
+    PostHog erfährt weder deine IP-Adresse noch die Kopfzeilen deines Browsers und verarbeitet
+    die Daten als Auftragsverarbeiter.
+  </p>
+  <p>
+    Gemeldet werden nur diese Ereignisse:
+  </p>
+  <ul>
+    <li>Seite aufgerufen: die Sprache, die Kampagnen-Quelle und Kampagne aus dem Link und der Name
+      der Website, von der du kommst (nur der Host, nicht die Adresse).</li>
+    <li>Klick auf einen der Hauptknöpfe: Call starten, Mit Delta sprechen, Anmelden, Aufladen,
+      Anleitung für den Agenten kopieren, Erst ausprobieren.</li>
+    <li>Mikrofon angefragt (mit dem Stand der Freigabe im Browser), erlaubt oder abgelehnt (mit dem
+      Fehlernamen des Browsers).</li>
+    <li>Raum betreten (Modus), erstes Sprechen (nur dass, nicht was), Agent verbunden (Delta oder
+      eigener Agent), Call verlassen (Dauer in vier Stufen und Art des Endes).</li>
+    <li>Klick auf Bezahlen mit dem gewählten Betrag.</li>
+    <li>Einwilligung erteilt.</li>
+  </ul>
+  <p>
+    Zu jedem Ereignis kommen die Art der Seite (zum Beispiel Startseite, Raum, Anleitung,
+    Anmelden), der Zeitpunkt und die grobe Geräteart (Handy oder Rechner), die unser Server aus
+    der Kopfzeile deines Browsers ableitet. Nie gemeldet werden Raumname, Einladungs-Code, die
+    Adresse der Seite, Gesprächsinhalte, E-Mail-Adresse und Name. Bei uns erscheinen die
+    Meldungen wie jeder Aufruf im Server-Log (Abschnitt 4), ohne ihren Inhalt. Zum Schutz vor
+    Missbrauch zählt der Server die Meldungen je IP-Adresse eine Minute lang im Arbeitsspeicher
+    und verwirft die Adresse danach beim nächsten Aufräumen. Auf die Festplatte kommt sie nicht.
+  </p>
+  <p>
+    <strong>Ohne deine Auswahl</strong> zählen wir nur. Die Ereignisse gehen ohne Kennung an
+    unseren Server, und er gibt jeder Meldung eine eigene Zufallsnummer. Eine einzelne Meldung
+    trägt nur das Ereignis mit den oben genannten Angaben, den Zeitpunkt, die Geräteart und die
+    Art der Seite. Dafür speichern wir nichts in deinem Browser und lesen dort nur, ob du schon
+    gewählt hast. Rechtsgrundlage: Art. 6 Abs. 1 lit. f
+    DSGVO (berechtigtes Interesse an einer Zählung ohne Wiedererkennung, wie bei den Zählungen in
+    Abschnitt 4).
+  </p>
+  <p>
+    <strong>Mit deiner Einwilligung</strong> verbinden wir die Ereignisse zu deinem Weg. Eine
+    kleine Leiste fragt danach. Wählst du „Einverstanden“, legen wir eine zufällige Kennung in
+    deinem Browser ab und senden sie mit. Dann gehen, wie bei anderen Aufrufen, auch dein
+    Wallet-Token und die anonyme Browser-Kennung (Abschnitt 11) an unseren Server, aber nicht an
+    PostHog. Bist du angemeldet, verbindet unser Server die Ereignisse mit deiner Konto-ID
+    (Abschnitt 7.6). Eine Kennung, die schon mit einem Konto verbunden ist, verbinden wir nicht mit
+    einem zweiten Konto; nach dem Abmelden oder mit einem anderen Konto bekommt dein Browser dafür
+    eine neue Kennung. Rechtsgrundlage: deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG).
+  </p>
+  <p>
+    <strong>„Nein danke“</strong> stoppt beides: Es wird nichts mehr gemeldet, auch nicht gezählt.
+    Sendet dein Browser das Signal Global Privacy Control, gilt das als Nein: Die Leiste erscheint
+    nicht, es wird nichts gemeldet und ein früheres Ja wird gelöscht.
+  </p>
+  <p>
+    Speicherung in deinem Browser: Deine Wahl steht mit Datum im lokalen Speicher
+    (<code>vh-besuch-v1</code>). Erst nach deinem Ja kommt genau ein weiterer Eintrag dazu: die
+    zufällige Kennung (<code>vh_besuch_id</code>), dazu der Vermerk, ob sie schon mit einem Konto
+    verbunden wurde. Dein Ja gilt 12 Monate. Beim ersten Besuch danach löschen wir die Kennung und
+    fragen neu. Hat dein Browser keinen lokalen Speicher oder ist er gesperrt, melden unsere
+    Seiten nichts. Lässt sich der Speicher nur nicht beschreiben, können wir deine Wahl nicht
+    festhalten: Ein Ja gilt dann nicht. Nach „Nein danke“ wird auf dieser Seite nichts mehr
+    gemeldet; auf der nächsten Seite erscheint die Leiste wieder und bis zu deiner Antwort wird
+    erneut ohne Kennung gezählt.
+  </p>
+  <p>
+    Du kannst deine Einwilligung jederzeit für die Zukunft widerrufen oder nachträglich erteilen,
+    und du kannst der Zählung widersprechen, indem du „Nein danke“ wählst. Beides gilt sofort,
+    auch in anderen offenen Fenstern dieses Browsers: Es wird nichts mehr gemeldet und die Kennung
+    in deinem Browser wird gelöscht. Ein späteres Ja beginnt mit einer neuen Kennung.
+  </p>
+  <p><button type="button" class="besuch-open" data-besuch-open>Auswahl ändern</button></p>
+
+  <h2>8. Anmeldung</h2>
+  <h3>8.1 Anmeldung per E-Mail-Link</h3>
+  <p>
+    Gibst du deine E-Mail-Adresse ein, schicken wir dir einen Anmeldelink. Der Versand läuft über
+    Resend (Resend, Inc., USA), das dafür deine E-Mail-Adresse und den Inhalt der Mail erhält. Der
+    Link ist 15 Minuten gültig und nur einmal verwendbar; auf dem Server liegt davon nur ein
+    Hashwert zusammen mit der E-Mail-Adresse. Zum
+    Schutz vor Missbrauch begrenzen wir die Zahl der Anfragen je IP-Adresse und E-Mail-Adresse.
+  </p>
+  <h3>8.2 Anmeldung mit Google oder GitHub</h3>
+  <p>
+    Du kannst dich auch mit deinem Google- oder GitHub-Konto anmelden (OAuth). Dabei wirst du zum
+    jeweiligen Anbieter weitergeleitet und meldest dich dort an. Wir fragen nur deine E-Mail-Adresse
+    ab und übernehmen sie nur, wenn der Anbieter sie als bestätigt meldet. Gespeichert werden die
+    bestätigte E-Mail-Adresse und die Kennung deines Kontos beim Anbieter (Anbieter-ID) mit dem
+    Zeitpunkt der ersten und letzten Anmeldung. Für die Verarbeitung bei der Anmeldung auf ihren
+    Seiten sind Google bzw. GitHub selbst verantwortlich.
+  </p>
+  <p>Rechtsgrundlage für die Anmeldung: Art. 6 Abs. 1 lit. b DSGVO.</p>
+
+  <h2>9. Zahlungen (Stripe)</h2>
+  <p>
+    Zum Aufladen leiten wir dich auf die Bezahlseite von Stripe weiter (Stripe Payments Europe,
+    Ltd., 1 Grand Canal Street Lower, Dublin 2, Irland). Deine Zahlungsdaten (zum Beispiel
+    Kartendaten) gibst du direkt bei Stripe ein; wir erhalten sie nicht. Ist zu deinem Konto schon eine E-Mail-Adresse
+    gespeichert, geben wir sie an Stripe weiter, damit sie vorausgefüllt ist. Von Stripe erhalten wir
+    die bei der Zahlung angegebene E-Mail-Adresse, den Betrag und Kennungen der Zahlung sowie
+    Meldungen über Erstattungen und Rückbuchungen. Stripe kann Daten auch in die USA übermitteln.
+    Rechtsgrundlage: Art. 6 Abs. 1 lit. b und lit. c DSGVO.
+  </p>
+
+  <h2>10. Programmbibliotheken</h2>
+  <p>
+    Unsere Seiten laden ihre Programmbibliotheken (zum Beispiel livekit-client und three.js) von
+    unserem eigenen Server. Dafür geht kein Aufruf an ein fremdes Content Delivery Network.
+  </p>
+
+  <h2>11. Cookies und lokale Speicherung</h2>
+  <p>
+    Besuchern setzen wir keine Cookies. Ausnahme: Geräte des Betreibers tragen ein technisches
+    Cookie (<code>vh_int</code>), damit deren Aufrufe nicht in der Statistik zählen. Besucher
+    erhalten dieses Cookie nie. Unsere Seiten speichern einige Werte im lokalen Speicher deines
+    Browsers (localStorage). Die Kampagnen-Quelle aus einem Link speichern wir nicht in deinem
+    Browser. Die meisten verlassen deinen Browser nie; Teilnehmerkennung, anon-id,
+    Wallet-Token und Anmelde-Nonce gehen bei der jeweiligen Anfrage an unseren Server. Im Speicher
+    des Tabs (sessionStorage, weg beim Schließen des Tabs) steht der Name des letzten Raums
+    (<code>vh-funnel-room</code>), damit eine Anmeldung oder Aufladung nach dem Call im selben Tab
+    noch zu diesem Raum zählt; er geht nur mit dieser Meldung an unseren Server. Du kannst
+    alles jederzeit über die Browser-Einstellungen löschen.
+  </p>
+  <div class="tbl"><table>
+    <thead><tr><th>Schlüssel</th><th>Inhalt</th></tr></thead>
+    <tbody>
+      <tr><td><code>vh-wallet-v1</code></td><td>Wallet-Token: Zugang zu deinem Guthaben</td></tr>
+      <tr><td><code>vh_login_nonce</code></td><td>Einmalwert, der eine Anmeldung an diesen Browser bindet</td></tr>
+      <tr><td><code>vh-anon-v1</code></td><td>Zufällige Kennung für das Gratis-Kontingent (anon-id)</td></tr>
+      <tr><td><code>vh-free-seen-v1</code></td><td>Ob der Hinweis zum Gratis-Kontingent heute schon gezeigt wurde</td></tr>
+      <tr><td><code>vh-seen-v1</code></td><td>Ob du schon einmal einen Call hattest (steuert den Hinweis für Erstbesucher)</td></tr>
+      <tr><td><code>vh-theme-v1</code></td><td>Helles oder dunkles Design</td></tr>
+      <tr><td><code>vh-hd-v1</code></td><td>HD-Darstellung an/aus</td></tr>
+      <tr><td><code>vh-tr-mode-v1</code></td><td>Position bzw. Anzeige des Transkripts</td></tr>
+      <tr><td><code>vh-music-state-v2</code></td><td>Einstellungen der Visualisierung (Regler, Farbpalette)</td></tr>
+      <tr><td><code>vh-mode-v1</code></td><td>Gewählter Anzeigemodus</td></tr>
+      <tr><td><code>vh-live-mode-v1</code></td><td>Normaler Modus oder Live-Modus</td></tr>
+      <tr><td><code>vh.lang</code></td><td>Gewählte Sprache für Seite und Anruf (Deutsch oder Englisch)</td></tr>
+      <tr><td><code>vh-mic-v1</code>, <code>vh-mic-v1-label</code></td><td>Gewähltes Mikrofon (Geräte-ID und Name)</td></tr>
+      <tr><td><code>vh-besuch-v1</code></td><td>Deine Wahl zur Auswertung der Besuche, mit Datum (Abschnitt 7.7)</td></tr>
+      <tr><td><code>vh_besuch_id</code></td><td>Nur nach deinem Ja: zufällige Kennung für die Auswertung der Besuche (Abschnitt 7.7)</td></tr>
+      <tr><td><code>vh-id:v1:&lt;raum&gt;</code></td><td>Zufällige Teilnehmerkennung je Raum, damit ein Neuladen dich nicht als neue Person zeigt</td></tr>
+    </tbody>
+  </table></div>
+  <p>
+    Ein früher verwendeter Schlüssel <code>vh-recent-invites:v1</code> wird beim Aufruf gelöscht.
+    Die Bezahlseite von Stripe sowie die Anmeldeseiten von Google und GitHub können eigene Cookies
+    setzen; dafür gelten die Datenschutzhinweise dieser Anbieter.
+  </p>
+
+  <h2>12. Kontakt per E-Mail</h2>
+  <p>
+    E-Mails an Adressen unter voicehook.ai werden über den Weiterleitungsdienst ImprovMX an unser
+    Postfach weitergeleitet. Wir verarbeiten deine Nachricht nur, um sie zu beantworten.
+    Rechtsgrundlage: Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO.
+  </p>
+
+  <h2>13. Empfänger und Drittlandübermittlung</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Empfänger</th><th>Zweck</th><th>Sitz</th></tr></thead>
+    <tbody>
+      <tr><td>Hetzner Online GmbH</td><td>Server-Hosting</td><td>Deutschland</td></tr>
+      <tr><td>Deepgram, Inc.</td><td>Spracherkennung</td><td>USA</td></tr>
+      <tr><td>Google (Gemini API, Gemini Live, Cloud Text-to-Speech)</td><td>Sprachmodell, Sprachausgabe</td><td>Irland / USA</td></tr>
+      <tr><td>Stripe Payments Europe, Ltd.</td><td>Zahlungsabwicklung</td><td>Irland</td></tr>
+      <tr><td>Resend, Inc.</td><td>Versand der Anmelde- und Konto-Mails (Willkommen, Bestätigung von Aufladung und Gutschrift)</td><td>USA</td></tr>
+      <tr><td>Telnyx LLC</td><td>SMS und Anrufe an deine Nummer, nur wenn du sie erlaubst</td><td>USA</td></tr>
+      <tr><td>RunPod, Inc.</td><td>GPU-Server für den Power-Modus (eigenes Sprachmodell), nur wenn der Kontoinhaber ihn einschaltet</td><td>USA / EU</td></tr>
+      <tr><td>PostHog, Inc.</td><td>Nutzungsauswertung, immer von unserem Server gesendet: für angemeldete Konten (Abschnitt 7.6) und für Besuche, ohne Kennung gezählt oder mit Einwilligung verbunden (Abschnitt 7.7)</td><td>USA / EU (Hosting Frankfurt)</td></tr>
+      <tr><td>Brave Software, Inc.</td><td>Websuche, wenn eine Frage eine Suche im Netz braucht (nur der Suchbegriff)</td><td>USA</td></tr>
+      <tr><td>Google, GitHub, Inc.</td><td>Anmeldung (OAuth), nur wenn du sie wählst</td><td>Irland / USA</td></tr>
+      <tr><td>ImprovMX</td><td>E-Mail-Weiterleitung</td><td>siehe Betreiber</td></tr>
+    </tbody>
+  </table></div>
+  <p>
+    Werden Daten in die USA oder ein anderes Land außerhalb der EU übermittelt, stützt sich das
+    je Empfänger auf folgende Grundlagen:
+  </p>
+  <ul>
+    <li><strong>Deepgram, Inc. (USA):</strong> Standardvertragsklauseln der EU-Kommission. Eine
+      Zertifizierung im EU-US Data Privacy Framework ist für Deepgram nicht nachgewiesen; Deepgram
+      benennt in der eigenen Datenschutzerklärung die Standardvertragsklauseln als Grundlage.</li>
+    <li><strong>Google LLC (Gemini API, Gemini Live, Google Cloud Text-to-Speech):</strong>
+      EU-US Data Privacy Framework (Google LLC ist dort aktiv zertifiziert), ergänzend
+      Standardvertragsklauseln der EU-Kommission.</li>
+    <li><strong>Resend (Plus Five Five, Inc., USA):</strong> EU-US Data Privacy Framework (zertifiziert),
+      ergänzend Standardvertragsklauseln der EU-Kommission.</li>
+    <li><strong>Stripe, LLC (USA):</strong> EU-US Data Privacy Framework (zertifiziert), ergänzend
+      Standardvertragsklauseln der EU-Kommission. Unser Vertragspartner ist Stripe Payments Europe, Ltd. (Irland).</li>
+    <li><strong>Telnyx LLC (USA):</strong> Standardvertragsklauseln der EU-Kommission
+      (Auftragsverarbeitungsvertrag von Telnyx).</li>
+    <li><strong>RunPod, Inc. (USA):</strong> Standardvertragsklauseln der EU-Kommission
+      (Durchführungsbeschluss (EU) 2021/914) laut Auftragsverarbeitungsvertrag von RunPod. Nur im
+      Power-Modus, den der Kontoinhaber einschaltet.</li>
+    <li><strong>PostHog, Inc. (USA):</strong> Die Daten liegen auf Servern in der EU (Frankfurt).
+      Für einen Zugriff aus den USA gelten die Standardvertragsklauseln der EU-Kommission laut
+      Auftragsverarbeitungsvertrag von PostHog.</li>
+    <li><strong>Brave Software, Inc. (USA):</strong> Datenverarbeitungsvertrag der Brave Search API.
+      Übermittelt wird nur der Suchbegriff, kein Audio; Brave speichert Suchanfragen laut eigener
+      Angabe bis zu 90 Tage.</li>
+    <li><strong>Google bzw. GitHub bei der Anmeldung (OAuth):</strong> nur wenn du diese Anmeldeart
+      wählst; für US-Übermittlungen greifen dort das EU-US Data Privacy Framework bzw.
+      Standardvertragsklauseln.</li>
+  </ul>
+  <p>
+    Hetzner (Deutschland) verarbeitet ausschließlich innerhalb der EU; eine Drittlandübermittlung
+    findet dort nicht statt.
+  </p>
+
+  <h2>14. Speicherdauer</h2>
+  <p>
+    Wir speichern personenbezogene Daten, solange es für den jeweiligen Zweck erforderlich ist,
+    und darüber hinaus, soweit gesetzliche Aufbewahrungsfristen (etwa für Buchungen) es verlangen.
+    Wo der Code feste Fristen vorgibt:
+  </p>
+  <ul>
+    <li>Audio und Transkripte: werden von unserem Code nicht dauerhaft gespeichert.</li>
+    <li>Server-Logs (Abschnitt 4): 7 Tage, danach automatisch gelöscht.</li>
+    <li>Kampagnen-Etiketten am Call und Stufen-Markierungen: 35 Tage. Tageszähler der Reichweitenstatistik (ohne Personenbezug): 25 Monate.</li>
+    <li>Sicherheitsprotokoll des Servers (Anmeldeversuche und Verwaltungszugriffe mit IP-Adresse): 4 Wochen, zur Aufklärung von Angriffen (Art. 6 Abs. 1 lit. f DSGVO).</li>
+    <li>IP-Adressen für den Missbrauchsschutz beim Anrufstart: höchstens 10 Minuten im Arbeitsspeicher.</li>
+    <li>Gratis-Kontingent (Hashwerte, Verbrauch): 7 Tage.</li>
+    <li>Anmeldelinks: 15 Minuten gültig; abgelaufene Links werden bei späteren Anmeldungen automatisch gelöscht.</li>
+    <li>Zugangstoken: Gültigkeit standardmäßig 1 Stunde.</li>
+    <li>Sitzungen eingeladener Agenten über HTTPS: bis zum Ende der Sitzung, danach höchstens 5 Minuten.</li>
+    <li>Anrufe: enden, wenn niemand mehr im Raum ist oder das Guthaben aufgebraucht ist; der Raum wird danach gelöscht.</li>
+    <li>Konto und Buchungen: solange das Konto besteht, Buchungen zusätzlich bis zum Ablauf der gesetzlichen Aufbewahrungsfristen.</li>
+    <li>Kostenprotokoll je Anruf: 13 Monate nach dem Ende des Anrufs, danach automatisch gelöscht.</li>
+    <li>Telefonnummer und Anrufregeln: solange das Konto besteht oder bis du sie löschst. SMS- und
+      Anrufversuche sowie erledigte oder abgesagte Termine: 13 Monate, danach automatisch gelöscht.
+      SMS-Links: 10 Minuten gültig, nach einem Tag gelöscht.</li>
+    <li>Eigene Styles am Konto und geteilte Styles: solange das Konto besteht.</li>
+    <li>Fähigkeiten deiner Agenten (Abschnitt 7.5): 90 Tage nach der letzten Erwähnung, danach automatisch gelöscht.</li>
+    <li>Feedback von KI-Agenten (Abschnitt 5.8): 90 Tage, danach automatisch gelöscht.</li>
+    <li>Nutzungsereignisse bei PostHog (Abschnitte 7.6 und 7.7): nach der im PostHog-Projekt eingestellten Aufbewahrungsfrist.</li>
+    <li>Lokale Speicherung im Browser: bis du sie löschst. Die Kennung für die Auswertung (Abschnitt 7.7) löschen wir bei einem Nein oder Widerruf sofort, sonst beim ersten Besuch nach 12 Monaten.</li>
+  </ul>
+  <p>
+    Bei den eingesetzten Dienstleistern gelten zusätzlich deren eigene Aufbewahrungsfristen:
+  </p>
+  <ul>
+    <li><strong>Deepgram (Spracherkennung):</strong> Das übertragene Audio wird nach der Verarbeitung
+      standardmäßig nicht gespeichert und nicht zum Training von Modellen verwendet (wir setzen dafür
+      den Schalter mip_opt_out). Eine Frist für etwaige Missbrauchs- oder Sicherheitsprotokolle gibt
+      Deepgram nicht öffentlich an.</li>
+    <li><strong>Google Gemini (Sprachmodell, Live-Modus):</strong> Im kostenpflichtigen Tarif werden
+      Ein- und Ausgaben standardmäßig höchstens 55 Tage gespeichert; Protokolle zur
+      Missbrauchserkennung bewahrt Google bis zu 55 Tage auf. Zum Training seiner Modelle nutzt Google
+      diese Inhalte im kostenpflichtigen Tarif nicht.</li>
+    <li><strong>Google Cloud Text-to-Speech (Sprachausgabe):</strong> Google protokolliert und
+      speichert den übermittelten Text und das erzeugte Audio nach eigenen Angaben nicht.</li>
+    <li><strong>Resend (Anmelde-Mails):</strong> E-Mail- und Protokolldaten werden rund 30 Tage
+      aufbewahrt, Sicherungskopien 7 Tage; nach Vertragsende werden verbleibende Daten innerhalb von
+      90 Tagen gelöscht.</li>
+    <li><strong>Stripe (Zahlungen):</strong> Zahlungs- und Kundendaten bewahrt Stripe aufgrund
+      gesetzlicher Pflichten in der Regel mindestens 5 Jahre auf.</li>
+  </ul>
+
+  <h2>15. Deine Rechte</h2>
+  <p>Du hast nach der DSGVO das Recht auf:</p>
+  <ul>
+    <li>Auskunft (Art. 15),</li>
+    <li>Berichtigung (Art. 16),</li>
+    <li>Löschung (Art. 17),</li>
+    <li>Einschränkung der Verarbeitung (Art. 18),</li>
+    <li>Datenübertragbarkeit (Art. 20),</li>
+    <li>Widerspruch gegen Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f (Art. 21),</li>
+    <li>Widerruf einer Einwilligung für die Zukunft (Art. 7 Abs. 3), siehe Abschnitt 7.7.</li>
+  </ul>
+  <p>Wende dich dafür an <a href="mailto:support@voicehook.ai">support@voicehook.ai</a>.</p>
+
+  <h2>16. Beschwerderecht</h2>
+  <p>
+    Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, insbesondere in dem Land, in
+    dem du wohnst oder arbeitest. Für uns zuständig ist die Landesbeauftragte für Datenschutz und
+    Informationsfreiheit Nordrhein-Westfalen (LDI NRW), Kavalleriestr. 2-4, 40213 Düsseldorf.
+  </p>
+</div>
+<script src="/besuch.js" defer></script>
+</body>
+</html>

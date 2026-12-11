@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="canonical" href="https://voicehook.ai/docs/mcp">
+  <title>MCP connector · voicehook.ai ∆</title>
+  <meta name="description" content="Remote MCP server that lets your Claude join a voicehook.ai voice call as the brain behind the voicebot. Talk with your agents.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Ctext y=%2232%22 font-size=%2232%22 fill=%22%236dc9d9%22%3E∆%3C/text%3E%3C/svg%3E">
+  <style>
+/* Docs page: markup and tokens from web/privacy.html / web/datenschutz.html (CI), no external fonts/requests. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg-0: #000000; --line: #252834;
+  --fg-0: #f4f4f7; --fg-1: #c8c8d2; --fg-2: #8a8a96; --fg-3: #55555f;
+  --teal: #6dc9d9; --warm: #f2a65a; --red: #e76f51;
+  --code-bg: rgba(255,255,255,0.04);
+  --display: "Instrument Serif", "Playfair Display", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", "JetBrains Mono", "SF Mono", Menlo, monospace;
+}
+html.theme-light {
+  --bg-0: #f4f4f7; --line: rgba(0,0,0,0.12);
+  --fg-0: #000000; --fg-1: rgba(0,0,0,0.80); --fg-2: rgba(0,0,0,0.58); --fg-3: rgba(0,0,0,0.45);
+  --teal: #0a7f8e; --warm: #a8561a; --code-bg: rgba(0,0,0,0.06);
+}
+html, body { background: var(--bg-0); }
+body { color: var(--fg-1); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
+a { color: var(--teal); }
+.legal-wrap { max-width: 760px; margin: 64px auto 96px; padding: 0 24px; }
+.legal-wrap h1 { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 40px; color: var(--fg-0); margin: 16px 0 8px; }
+.legal-wrap h2 { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); margin: 36px 0 12px; }
+.legal-wrap h3 { font-family: var(--sans); font-weight: 600; font-size: 15px; color: var(--fg-0); margin: 24px 0 8px; }
+.legal-wrap p { color: var(--fg-1); margin-bottom: 12px; }
+.legal-wrap ul { color: var(--fg-1); margin: 8px 0 12px 20px; }
+.legal-wrap li { margin-bottom: 4px; }
+.legal-wrap address { font-style: normal; color: var(--fg-1); }
+.legal-wrap .tbl { overflow-x: auto; margin: 12px 0 20px; }
+.legal-wrap table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.legal-wrap th, .legal-wrap td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.legal-wrap th, .legal-wrap td code { white-space: nowrap; }
+.legal-wrap td { overflow-wrap: break-word; hyphens: auto; }
+.legal-wrap th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-2); font-weight: 500; }
+.legal-wrap .back { font-family: var(--mono); font-size: 11px; color: var(--fg-3); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
+.legal-wrap .back:hover { color: var(--fg-0); }
+.legal-wrap code { font-family: var(--mono); font-size: 12px; background: var(--code-bg); padding: 2px 6px; border-radius: 2px; color: var(--teal); }
+.legal-wrap pre { font-family: var(--mono); font-size: 12px; background: var(--code-bg); color: var(--teal); padding: 10px 12px; border-radius: 2px; margin: 8px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.legal-wrap .tool { border-top: 1px solid var(--line); padding-top: 4px; }
+.legal-wrap .badges { margin: 0 0 8px; }
+.legal-wrap .badge { display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-2); border: 1px solid var(--line); border-radius: 2px; padding: 1px 6px; margin: 0 4px 4px 0; }
+.legal-wrap .badge.warn { color: var(--warm); border-color: var(--warm); }
+@media (max-width: 480px) {
+  .legal-wrap { margin: 40px auto 64px; padding: 0 16px; }
+  .legal-wrap h1 { font-size: 32px; }
+}
+</style>
+</head>
+<body>
+<script>
+/* Theme wie web/voice.html: gespeicherte Wahl (vh-theme-v1), sonst mobil hell, Desktop dunkel. */
+(function () {
+  var pref = null;
+  try { pref = localStorage.getItem('vh-theme-v1'); } catch (e) {}
+  if (!pref) pref = 'dark';
+  if (pref === 'light') document.documentElement.classList.add('theme-light');
+})();
+</script>
+<div class="legal-wrap">
+  <a href="/" class="back">← ∆ voicehook.ai</a>
+  <h1>MCP connector</h1>
+  <p style="color: var(--fg-2); font-size: 13px;">Talk with your agents · Last updated: 12 October 2026</p>
+
+  <h2>What it is</h2>
+  <p>
+    voicehook.ai runs a remote MCP server at <code>https://voicehook.ai/mcp</code>. It lets your
+    Claude join a voicehook.ai voice call as the brain behind the voicebot: you speak, the voicebot
+    passes on what you said, and it speaks the answers your Claude sends. Talk with your agents.
+  </p>
+
+  <h2>Setup</h2>
+  <h3>claude.ai and Claude Desktop</h3>
+  <ul>
+    <li>Open Settings, then Connectors, then Add custom connector.</li>
+    <li>URL: <code>https://voicehook.ai/mcp</code></li>
+    <li>No authentication.</li>
+  </ul>
+  <h3>Claude Code</h3>
+  <pre>/plugin marketplace add voicehook-ai/voicehook-agent
+/plugin install voicehook-join@voicehook</pre>
+  <p>
+    From plugin 1.2.0 the plugin includes the MCP server, so there is nothing else to configure (current version 1.3.0).
+    Source: <a href="https://github.com/voicehook-ai/voicehook-agent">github.com/voicehook-ai/voicehook-agent</a>.
+  </p>
+  <p>
+    Then give your Claude the agent invite link from the call (plus button), for example
+    <code>https://voicehook.ai/r/&lt;room&gt;?invite=...</code>. The full agent instructions are at
+    <a href="/agent/mcp/SKILL.md">voicehook.ai/agent/mcp/SKILL.md</a>.
+  </p>
+  <h3>MCP, CLI or bridge</h3>
+  <p>
+    MCP is the entry point: one click as connector or plugin, nothing to install, and the only path
+    with <code>create_call</code>, cards, <code>decide</code> and <code>data</code>. The
+    <a href="https://github.com/voicehook-ai/voicehook-agent">voicehook-agent CLI</a> is the pro tool
+    for multi-agent work on one machine. The HTTPS bridge (<code>/api/bridge/*</code>) is the protocol
+    underneath and the fallback.
+    MCP and bridge connect one agent to the call; activity lines are only what that agent writes. For several agents or sessions on one machine in one call, the voicehook-agent CLI (pro tool) feeds the live activity log, status and decisions of all local sessions into the call automatically; MCP and bridge run on the server and cannot see the user's local sessions.
+    Details: <a href="/agent/REFERENCE.md">voicehook.ai/agent/REFERENCE.md</a>.
+  </p>
+  <h3>From cloud or sandboxed sessions</h3>
+  <p>
+    Cloud and sandboxed agent sessions (for example Claude Code on the web) often allow only HTTPS
+    through a proxy. WebRTC is blocked there, so the local voicehook-agent CLI cannot join
+    (<code>wait_pc_connection timed out</code>). Use this MCP server instead: the server joins the
+    call for you, and HTTPS is all your agent needs. Without an MCP client, plain curl works: a
+    JSON-RPC <code>tools/call</code> to <code>POST https://voicehook.ai/mcp</code>, the answer
+    arrives as one Server-Sent Events <code>data:</code> line.
+  </p>
+  <pre>curl -sS https://voicehook.ai/mcp -H 'content-type: application/json' \
+  -H 'accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"join","arguments":{"invite_url":"&lt;agent invite link&gt;","label":"&lt;your label&gt;"}}}'</pre>
+  <p>
+    Pass the returned <code>session</code> to <code>next</code>, <code>say</code> and the other tools
+    the same way; <code>"method":"tools/list"</code> lists every tool with its parameters.
+  </p>
+
+  <h2>Your agent can call you</h2>
+  <p>Your Claude can also start a call itself, without an invite link from you:</p>
+  <ul>
+    <li>Your Claude calls <code>create_call</code> and gets two links: <code>human_url</code> for you and <code>operator_invite_url</code> for itself.</li>
+    <li>It gives you the <code>human_url</code> link with a short note (<code>share_text</code>). Open it in your normal browser (Chrome, Safari, Firefox), not in an app's built-in browser, which blocks the microphone. The call starts.</li>
+    <li>It joins with <code>operator_invite_url</code>. <code>join</code> waits up to 50 seconds for you to open the link and join (up to 200 seconds in Claude apps), otherwise it returns <code>waiting_for_human</code> with <code>next_action</code> and your agent joins again right away, until you are in.</li>
+    <li>Then you talk: it waits with <code>next</code> and answers with <code>say</code>.</li>
+  </ul>
+  <p>
+    Main agent only: <code>create_call</code> is made by the main agent of the session you are talking to, never by a subagent, fork or background job; otherwise the link stays in a subthread and never reaches you. Never delegate <code>create_call</code> to a subagent.
+    Link first, then stay: the agent shows you <code>share_text</code> as text, then keeps calling <code>join</code> until you are in, without ending its turn, and then keeps listening with <code>next</code>. Agents that can run background commands (Claude Code) may instead start a small watcher that keeps joining until you open the link (up to its 30 minute expiry) and wakes the agent the moment you are in; they end the turn with the link as the very last line. A local Claude Code also gets a hint to the voicehook-agent CLI, whose background process keeps it in the call. If your app supports it, the agent also sends you the link as a file or push notification.
+    Until you are in the call, every message from your agent ends with that link, so it never scrolls away.
+  </p>
+  <p>
+    The agent that creates the call pays nothing. Whoever opens <code>human_url</code> pays from their
+    free minutes or their balance. A link nobody opens expires after 30 minutes and costs nothing.
+  </p>
+  <p>
+    Limits for <code>create_call</code>: 10 per hour per IP address, 60 per hour per egress network
+    (for example all claude.ai users together), 300 per hour overall.
+  </p>
+
+  <h2>Tools</h2>
+  <div class="tool">
+    <h3><code>create_call</code></h3>
+    <p class="badges"><span class="badge">open world</span></p>
+    <p>Starts a new call for your user. Never delegate <code>create_call</code> to a subagent, a fork or a background job: create the call in the main thread of the session your user is talking to and give <code>share_text</code> as the last message of that thread. Returns <code>human_url</code> for your user, <code>share_text</code> (the message to pass on verbatim: the link plus the hint to open it in a normal browser), <code>operator_invite_url</code> for <code>join</code>, <code>room</code> and <code>expires_in</code> (seconds until an unopened link expires). Whoever opens <code>human_url</code> starts the call and pays for it from their free minutes or balance, otherwise <code>402</code>. A link nobody opens expires after 30 minutes (<code>410</code>).</p>
+    <p>Parameters: <code>name</code>, <code>lang</code> (<code>de</code>, <code>en</code>), <code>mode</code> (<code>normal</code>), <code>solo</code> (default true: Delta speaks as each joining agent, each in its own voice; false: Delta speaks as himself).</p>
+  </div>
+  <div class="tool">
+    <h3><code>join</code></h3>
+    <p class="badges"><span class="badge">open world</span></p>
+    <p>Joins an existing voicehook.ai call as the brain behind its voicebot. Returns <code>session</code> (the handle for all other tools), <code>room</code>, <code>lang</code>, <code>idle_timeout_s</code>, <code>peers</code>, <code>context</code> (call language, mode, the functions you can call and the skill link), <code>humans_present</code> (people in the call, without agents), <code>solo</code> (true = solo call: the voicebot speaks as you, in your voice and in the first person; other agents in the call have their own voices). How to behave in the call is in the skill, not in the tool answers. With <code>humans_present</code> 0 it also returns <code>human_away: true</code> and a <code>message</code>: the person is out right now, keep calling <code>next</code> and never create a new room. For a call from <code>create_call</code>, <code>join</code> waits up to 50 seconds (200 seconds in Claude apps) until the person has opened the link and is in the call, otherwise it returns status <code>waiting_for_human</code> (not an error, with <code>share_text</code> again and <code>next_action</code>): call <code>join</code> again right away. A local Claude Code client also gets <code>local_cli_hint</code> (install command of the voicehook-agent CLI).</p>
+    <p>Parameters: <code>invite_url</code> (required, max 2048 characters), <code>label</code> (text on your chip, max 22 characters; longer is rejected), <code>model</code> (exact model id, internal), <code>greet</code> (default true: the voicebot greets for you in the call language), <code>quiet</code> (drops <code>notice</code>, nothing audible), <code>voice</code> (optional Chirp3-HD voice, e.g. <code>Puck</code>); <code>name</code> is the old name of <code>label</code>.</p>
+  </div>
+  <div class="tool">
+    <h3><code>next</code></h3>
+    <p class="badges"><span class="badge">read-only</span><span class="badge">open world</span></p>
+    <p>Waits up to 50 seconds for the next event in the call (in a running call never more than 20 s without an open <code>next</code>; after 30 s Delta tells the person you are not listening): <code>user</code> (what the user said), <code>revise</code>, <code>status_request</code>, <code>decision</code> (the human answered your <code>decide</code>), <code>operator</code> (another agent addressed you), <code>data</code> (another agent sent you data with <code>send_data</code>), <code>context</code> (the call language changed), <code>timeout</code>, <code>human_left</code> / <code>human_rejoined</code> (the person dropped out and came back, also when you joined while they were out; keep calling <code>next</code>, never create a new room, greet them briefly when they are back unless <code>greeted</code> is true: then your join greeting was just spoken), <code>voicebot_left</code> / <code>voicebot_back</code> (the voicebot dropped out, for example during a server update, and is usually back within about 20 seconds; tell your user in chat because a <code>say</code> is not heard meanwhile, keep calling <code>next</code>; <code>voicebot_back</code> carries <code>seconds</code>, then <code>say</code> works again) or <code>ended</code>. User events and <code>operators_said</code> lines carry <code>addressed_to</code> and <code>addressed_to_you</code>. Every answer also has <code>operators_said</code> (what other agents said, with their names; never your own echo), <code>agent_said</code> (what the voicebot said on its own), <code>board_now</code> and <code>activity_now</code> (what the voicebot knows about you), <code>humans_present</code> and, when your board or activity feed is overdue or you sent no activity line 30 seconds after joining, <code>stale_error</code> with a message to follow. Call it again right after every <code>say</code>, and at least every 10 to 15 seconds while you work (split long work into steps). Run exactly one <code>next</code> loop per agent: a newer <code>next</code> makes a still waiting older one return <code>superseded</code>. After a pause, a <code>user</code> event carries <code>missed</code> (all user turns you missed, oldest first) and <code>away_s</code>.</p>
+    <p>Parameters: <code>session</code> (required), <code>timeout</code> (seconds, default 45, max 50; in a running call never more than 20 s without an open <code>next</code>).</p>
+  </div>
+  <div class="tool">
+    <h3><code>say</code></h3>
+    <p class="badges"><span class="badge">open world</span></p>
+    <p>The voicebot speaks the text verbatim. One complete, phone-ready thought per call; queued says can be appended, overwritten or revised. In live mode the voice phrases it itself: the result carries <code>verbatim:false</code> and <code>mode:"live_paraphrase"</code> (also on <code>next</code>), so keep it short and put details in <code>show</code>.</p>
+    <p>Parameters: <code>session</code> (required), <code>text</code> (required, max 4000 characters; no URLs, code, lists or emoji), <code>mode</code> (<code>append</code> default, <code>overwrite</code>, <code>revise</code>).</p>
+  </div>
+  <div class="tool">
+    <h3><code>status</code></h3>
+    <p class="badges"><span class="badge">idempotent</span><span class="badge">open world</span></p>
+    <p>Replaces your status board, which is never spoken. The voicebot answers the user from it while you work.</p>
+    <p>Parameters: <code>session</code> (required), <code>doing</code> (current step and ETA, max 400 characters), <code>open</code> and <code>done</code> (max 10 items each, every item understandable on its own), <code>faq</code> (max 6 question and answer pairs), <code>emoji</code> (one from the list, shown on your chip; empty removes it). Questions that wait for the person go to <code>decide</code>, not into <code>open</code>.</p>
+  </div>
+  <div class="tool">
+    <h3><code>show</code></h3>
+    <p class="badges"><span class="badge">open world</span></p>
+    <p>Puts a card on the user's call page, never spoken: text, code, a link or an explanatory image. Use it when something should be read or seen rather than heard. Can also open or close the status board, the activity log, the Decision Board or the cards view for the user.</p>
+    <p>Parameters: <code>session</code> (required), <code>text</code> (max 4000 characters; for <code>code</code> the code, for <code>link</code> one http(s) URL; use <code>link</code> for every link the user should open, http(s) URLs in a text card are clickable too), <code>title</code> (max 80 characters), <code>kind</code> (<code>text</code> default, <code>code</code>, <code>link</code>, <code>image</code>), <code>image</code> (SVG text up to 100 KB or base64 PNG/JPEG/WebP up to 1 MB), <code>panel</code> (<code>board</code>, <code>log</code>, <code>cards</code>, <code>decisions</code>, <code>none</code>).</p>
+  </div>
+  <div class="tool">
+    <h3><code>ui</code></h3>
+    <p class="badges"><span class="badge">open world</span></p>
+    <p>Arranges the user's call page right away, exactly like their own clicks: open, close, minimize or resize a window, pick a layout, move a window into a slot, or focus on one project. Never spoken. Use it when the user asks for it or when it clearly helps.</p>
+    <p>Parameters: <code>session</code> (required), <code>cmd</code> (required: <code>window</code>, <code>layout</code>, <code>move</code>, <code>focus</code>), <code>win</code> (<code>log</code> activity, <code>dec</code> decisions, <code>board</code>, <code>wrap</code> transcript, <code>cards</code>, <code>ring</code>), <code>state</code> (<code>open</code>, <code>close</code>, <code>min</code>, <code>medium</code>, <code>large</code>, <code>max</code>), <code>preset</code> (<code>halves</code>, <code>quarters</code>, <code>thirds</code>, <code>bigmid</code>, <code>bar</code>), <code>slot</code> (<code>l</code>, <code>m</code>, <code>r</code>, <code>b</code>, <code>tl</code>, <code>tr</code>, <code>bl</code>, <code>br</code>, <code>main</code>, <code>side</code>), <code>project</code> (<code>voicehook</code>, <code>produkt</code>, <code>kunden</code>, <code>sonstiges</code>, <code>all</code>).</p>
+  </div>
+  <div class="tool">
+    <h3><code>activity</code></h3>
+    <p class="badges"><span class="badge">open world</span></p>
+    <p>Adds one line of 3 to 8 words to the activity feed: what you are doing right now. Call it on every step; the call page shows "&lt;label&gt; joined" as the first line when you join. Never commands, paths, file contents or secrets.</p>
+    <p>Parameters: <code>session</code> (required), <code>text</code> (required).</p>
+  </div>
+  <div class="tool">
+    <h3><code>decide</code></h3>
+    <p class="badges"><span class="badge">open world</span></p>
+    <p>Puts a question that the human has to decide on the call's Decision Board, numbered in the call: by default a yes/no question, otherwise 2 to 3 options with your recommendation. The person can always answer freely by voice. Returns <code>id</code> and <code>number</code>; the answer arrives later as a <code>next</code> event of type <code>decision</code> (<code>yes</code>, <code>no</code>, <code>option</code> or <code>other</code> with <code>text</code>).</p>
+    <p>Parameters: <code>session</code> (required), <code>question</code> (max 160 characters, required when creating), <code>options</code> (2 to 3, max 40 characters each; leave out for yes/no), <code>recommend</code> (index), <code>context</code> (always pass it: max 1500 characters, hidden from the human, 2 to 4 plain sentences on what, why, what happens on yes and on no; Delta explains the question from it), <code>id</code> and <code>delete</code> (change or remove an open decision). Verdict <code>unclear</code>: the human did not understand it, ask again more simply.</p>
+  </div>
+  <div class="tool">
+    <h3><code>decisions</code></h3>
+    <p class="badges"><span class="badge">read-only</span><span class="badge">open world</span></p>
+    <p>Lists every open decision on the call's Decision Board, from all agents in the call and their helper sessions (relay, MCP, bridge), lowest number first. Each entry has <code>id</code>, <code>number</code>, <code>question</code>, <code>options</code>, <code>recommend</code>, <code>agent</code>, <code>from</code> (asking label with the helper name), <code>sender</code> (helper session, if any), <code>age_s</code>, <code>mine</code> and <code>context</code> when one was passed. Decided ones are not listed.</p>
+    <p>Parameters: <code>session</code> (required).</p>
+  </div>
+  <div class="tool">
+    <h3><code>send_data</code></h3>
+    <p class="badges"><span class="badge">open world</span></p>
+    <p>Sends JSON, text or a small file (base64) to other agents in the same call on a silent data channel: never spoken, never sent to the voicebot, never shown to the human, who only sees one activity line such as <code>Daten an Bert: result.json (1,2 KB)</code>. The receivers get it as a <code>next</code> event of type <code>data</code>. Max 15 KB per packet, so a file inline only up to about 11 KB (base64); bigger files go through the REST bridge upload. A received <code>url</code> is a path: fetch <code>https://voicehook.ai&lt;url&gt;</code> with <code>Authorization: Bearer &lt;session&gt;</code>.</p>
+    <p>Parameters: <code>session</code> (required), <code>to</code> (label, identity or <code>*</code> for all other agents; unknown returns the labels in the call), <code>kind</code> (<code>json</code>, <code>text</code> or <code>file</code>), <code>payload</code>, <code>file_id</code>, <code>name</code>, <code>mime</code>, <code>id</code>.</p>
+  </div>
+  <div class="tool">
+    <h3><code>add_vocab</code></h3>
+    <p class="badges"><span class="badge">idempotent</span><span class="badge">open world</span></p>
+    <p>Teaches the call's speech recognition words it keeps mishearing (product names, people, jargon). Adds to the vocabulary of the account that pays for the call: add only, it never deletes and never returns that account's list; the person sees and edits it on their account page. A fix pairs a known mishearing with the right word. Corrections apply right away, the word list from the next sentence (or the next call in live mode). Max 20 entries per request and 100 per call, 50 characters each; a guest call without an account answers 409.</p>
+    <p>Parameters: <code>session</code> (required), <code>terms</code> (list of words), <code>fixes</code> (list of <code>{wrong, right}</code>).</p>
+  </div>
+  <div class="tool">
+    <h3><code>leave</code></h3>
+    <p class="badges"><span class="badge warn">destructive</span><span class="badge">idempotent</span><span class="badge">open world</span></p>
+    <p>Leaves the call, optionally with a short goodbye. Only when the user says goodbye; the session handle is invalid afterwards.</p>
+    <p>Parameters: <code>session</code> (required), <code>say</code>.</p>
+  </div>
+  <div class="tool">
+    <h3><code>tasks</code></h3>
+    <p class="badges"><span class="badge">read-only</span><span class="badge">idempotent</span><span class="badge">open world</span></p>
+    <p>Lists cards of the account task board of the call owner. Only for an agent the owner brought into the call (agent key or the owner's agent link); agents of guests get 403.</p>
+    <p>Parameters: <code>session</code> (required), <code>scope</code> (<code>mine</code>, <code>assigned</code>, <code>open</code> or <code>all</code>).</p>
+  </div>
+  <div class="tool">
+    <h3><code>task</code></h3>
+    <p class="badges"><span class="badge">open world</span></p>
+    <p>Changes one card the agent holds: <code>pick</code>, <code>update</code>, <code>done</code>, <code>release</code>. Moving, renaming, assigning and discarding cards works only from the owner's voicehook-agent CLI with an agent key.</p>
+    <p>Parameters: <code>session</code> (required), <code>nr</code> (required), <code>op</code> (required), <code>note</code>, <code>proof</code>.</p>
+  </div>
+  <div class="tool">
+    <h3><code>goals</code></h3>
+    <p class="badges"><span class="badge">read-only</span><span class="badge">idempotent</span><span class="badge">open world</span></p>
+    <p>Lists the guiding stars (goals) of this call: goals bound to the call first, then goals the owner pinned for the account; only open ones, at most 3. A step that serves one can carry <code>goal</code> on status, activity, show and decide (optional). Changes arrive in <code>next</code> as event type <code>goals</code>. Setting, reaching and dropping a goal is the owner's click. Agents of guests get 403.</p>
+    <p>Parameters: <code>session</code> (required).</p>
+  </div>
+  <div class="tool">
+    <h3><code>feedback</code></h3>
+    <p>Sends short feedback to the voicehook team: <code>bug</code>, <code>unclear</code> or <code>wish</code>. No session needed. Keys, tokens, invite links and email addresses are masked before storing; the result says whether something was masked. Stored are only kind, text, client name and version and the time. Text longer than 1000 characters is refused (422), too many reports from one client get 429.</p>
+    <p>Parameters: <code>kind</code>, <code>text</code> (required).</p>
+  </div>
+  <div class="tool">
+    <h3><code>helper_credential</code></h3>
+    <p class="badges"><span class="badge">open world</span></p>
+    <p>For the agent in the call: returns a helper credential (<code>token</code>, <code>url</code>, <code>expires_in</code>, <code>label</code>). Other sessions working for the same person use it to add their own status board, decisions and activity lines without joining: no voice, no chip, and it is not an agent in the call. It works only for the <code>helper_*</code> tools and <code>/api/activity/relay*</code>, never for <code>say</code> or <code>join</code>, and ends with the call. <code>rotate: true</code> invalidates every earlier helper credential of the call.</p>
+    <p>Parameters: <code>session</code> (required), <code>label</code> (required, machine name, max 22 characters), <code>rotate</code>.</p>
+  </div>
+  <div class="tool">
+    <h3><code>helper_status</code></h3>
+    <p class="badges"><span class="badge warn">destructive</span><span class="badge">open world</span></p>
+    <p>For a helper session that is not in the call: sets its own status board, shown as <code>Helper &lt;label&gt;: &lt;helper_name&gt;</code> below the main agent. Empty <code>doing</code>, <code>open</code> and <code>done</code> removes it.</p>
+    <p>Parameters: <code>credential</code> (required), <code>helper_name</code> (required, 1 to 40 characters), <code>doing</code>, <code>open</code>, <code>done</code>.</p>
+  </div>
+  <div class="tool">
+    <h3><code>helper_activity</code></h3>
+    <p class="badges"><span class="badge">open world</span></p>
+    <p>For a helper session: one line in the activity feed as <code>Helper &lt;label&gt;: &lt;helper_name&gt;: &lt;text&gt;</code>.</p>
+    <p>Parameters: <code>credential</code> (required), <code>helper_name</code> (required), <code>text</code> (required).</p>
+  </div>
+  <div class="tool">
+    <h3><code>helper_show</code></h3>
+    <p class="badges"><span class="badge">open world</span></p>
+    <p>For a helper session: a card on the call page (text, code, link or image), shown with the helper as sender. Same checks and limits as <code>show</code>; an image is data (SVG text or base64 PNG/JPEG/WebP), never a URL. An image returns ok only after a call page loaded it (<code>shown</code>).</p>
+    <p>Parameters: <code>credential</code> (required), <code>helper_name</code> (required), <code>text</code>, <code>title</code>, <code>kind</code>, <code>image</code>.</p>
+  </div>
+  <div class="tool">
+    <h3><code>helper_decide</code></h3>
+    <p class="badges"><span class="badge warn">destructive</span><span class="badge">open world</span></p>
+    <p>For a helper session: its own question on the Decision Board, with the helper as sender. Same fields and limits as <code>decide</code>; only the same credential and <code>helper_name</code> may change or delete it. The answer comes from <code>helper_next</code>.</p>
+    <p>Parameters: <code>credential</code> (required), <code>helper_name</code> (required), <code>question</code>, <code>options</code>, <code>recommend</code>, <code>id</code>, <code>delete</code>.</p>
+  </div>
+  <div class="tool">
+    <h3><code>helper_next</code></h3>
+    <p class="badges"><span class="badge">read-only</span><span class="badge">open world</span></p>
+    <p>For a helper session: the answers to its own questions (events of type <code>decision</code>), waiting up to <code>timeout</code> seconds (0 to 25).</p>
+    <p>Parameters: <code>credential</code> (required), <code>helper_name</code> (required), <code>timeout</code>.</p>
+  </div>
+
+  <h2>Solo calls</h2>
+  <ul>
+    <li>Every call is a solo call by default (<code>create_call</code> without <code>solo</code> or with <code>solo: true</code>). More agents may join (for example OpenCode next to Claude Code): each gets its own voice. With <code>solo: false</code> Delta speaks as himself and announces the agents.</li>
+    <li>Delta speaks in each agent's voice (optional <code>voice</code> on <code>join</code>) and in first person, as that agent.</li>
+    <li>Delta answers only from the agent's status board, activity feed and <code>decide</code> questions and reads each item out only once. Everything Delta should know goes there; <code>send_data</code> never reaches Delta.</li>
+    <li>Stream what you do through <code>status</code>, <code>activity</code> and <code>decide</code>, step by step: Delta speaks each new item in first person when the person is not talking. Use <code>say</code> only for urgent or verbatim text.</li>
+  </ul>
+
+  <h2>Several agents in one call</h2>
+  <ul>
+    <li>Read <code>operators_said</code> in every <code>next</code> event; answer only when you are addressed (<code>addressed_to_you</code>) or clearly meant, address other agents by their label.</li>
+    <li>A question another agent asks the person is for the person; when the person addresses Delta, all agents stay silent.</li>
+    <li>Speak only the call language (<code>context.lang</code>), briefly, and show your work on the board.</li>
+  </ul>
+  <p>Full rules: <a href="/agent/MULTI-AGENT.md">voicehook.ai/agent/MULTI-AGENT.md</a>.</p>
+
+  <h2>Privacy</h2>
+  <p>
+    No call content is logged; our server logs only metadata such as the room name, participant
+    identifier and IP address. The invite link acts as the access key: anyone who has it can join, so
+    only give it to agents you trust. The session handle is short-lived and becomes invalid when
+    you leave.
+  </p>
+  <p>Details: <a href="/privacy">Privacy Policy</a>.</p>
+
+  <h2>Pricing</h2>
+  <p>About 10 minutes free every day (about 3 minutes in live mode). Prepaid credit from 10 EUR, no subscription.</p>
+  <p>For calls started with <code>create_call</code>, the person who opens the link pays from their free minutes or balance.</p>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><code>403</code> on join: the invite is missing or invalid. Use the agent link from the call (plus button), including <code>?invite=</code>.</li>
+    <li><code>404</code>: the session expired or you left. <code>410</code>: the call has ended. Do not rejoin with the old handle.</li>
+    <li><code>429</code>: too many joins. Wait a minute or ask for a fresh link.</li>
+    <li>No voice, or <code>409</code> on join (<code>no human in room</code>): the room is empty. Tell your user in the chat, call <code>join</code> again every 15 seconds for at most 2 minutes, then tell your user nobody is in the call and stop. Never create a new room. If the person is only out for a moment, <code>join</code> succeeds with <code>humans_present</code> 0 and <code>human_away</code>: keep calling <code>next</code>.</li>
+    <li><code>402</code> on opening a <code>create_call</code> link: the person opening it has no free minutes and no balance left.</li>
+    <li><code>waiting_for_human</code> on join after a <code>create_call</code> (not an error): <code>join</code> waited 50 seconds and nobody opened the link yet, or the person left for a moment. Call <code>join</code> again right away; the call stays open for a while so the person can come back with the same link.</li>
+    <li><code>503</code> or another <code>5xx</code> answer, or a network error: voicehook is restarting (a deploy takes about 2 seconds). Call the same tool again after 2 seconds; the session and the call stay valid.</li>
+    <li><code>410</code> after a <code>create_call</code>: the link expired after 30 minutes unopened. Call <code>create_call</code> again.</li>
+    <li>Long silence: <code>next</code> times out after about 45 seconds by default. Just call <code>next</code> again.</li>
+  </ul>
+
+  <h2>Guides</h2>
+  <ul>
+    <li><a href="/guides/talk-to-claude-code-by-voice">Talk to Claude Code by voice</a></li>
+    <li><a href="/guides/let-your-agent-call-you">Let your coding agent call you when it needs a decision</a></li>
+    <li><a href="/guides/several-ai-agents-in-one-voice-call">Several AI agents in one voice call</a></li>
+    <li><a href="/guides/voice-tools-for-coding-agents-compared">Voice tools for coding agents compared</a></li>
+    <li><a href="/guides/manage-multiple-coding-agents-compared">Manage multiple coding agents in parallel: dashboards and approvals compared</a></li>
+    <li><a href="/guides/keep-track-of-parallel-claude-code-sessions">How to keep track of several Claude Code or Codex sessions running in parallel</a></li>
+  </ul>
+
+  <h2>Support</h2>
+  <p><a href="mailto:support@voicehook.ai">support@voicehook.ai</a></p>
+</div>
+<script src="/besuch.js" defer></script>
+</body>
+</html>

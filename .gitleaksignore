@@ -1,0 +1,8 @@
+# Bewusste Attrappen in Tests (Schwärzungs-/Filtertests), keine echten Schlüssel.
+apps/agent/tests/test_bridge_stale_error.py:stripe-access-token:204
+apps/agent/tests/test_activity_faq.py:stripe-access-token:122
+apps/agent/tests/test_notify_before_join.py:generic-api-key:198
+apps/agent/tests/test_notify_new_call.py:generic-api-key:232
+apps/agent/tests/test_power_gpu.py:generic-api-key:15
+tests/e2e/bridge_restart.py:generic-api-key:38
+tests/e2e/reconnect_ui.py:generic-api-key:180

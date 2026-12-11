@@ -1,0 +1,9 @@
+# voicehook.ai: alles Öffentliche darf gecrawlt werden.
+# Gesperrt: API, Raum-Links (/r/<slug>, tragen Einladungen) und Admin-Pfade (/api/admin/*).
+User-agent: *
+Disallow: /api/
+Disallow: /r/
+Disallow: /mcp
+Allow: /
+
+Sitemap: https://voicehook.ai/sitemap.xml

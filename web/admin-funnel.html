@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath d=%22M20 4.5 37 35.5H3Z%22 fill=%22none%22 stroke=%22%236dc9d9%22 stroke-width=%223.5%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<title>voicehook · Funnel</title>
+<style>
+/* Admin-Funnel (23.10.): Tokens, Panels, Knöpfe und Tabelle 1:1 von web/account.html (Design-Freeze). */
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+[hidden]{ display:none !important; }
+:root{
+  --vh-bg-0:#000000; --vh-fg-0:#f4f4f7; --vh-fg-2:#8a8a93; --vh-fg-3:#55555f;
+  --vh-teal:#6dc9d9; --vh-teal-glow:#a3eaf5; --vh-warm:#f2a65a; --vh-ok:#5fd39a;
+  --vh-mono:"Geist Mono","JetBrains Mono","SF Mono",Menlo,monospace;
+  --vh-btn-bg:rgba(0,0,0,.42); --vh-btn-bg-hover:rgba(0,0,0,.58);
+  --vh-btn-border:rgba(255,255,255,.10); --vh-btn-border-hov:rgba(255,255,255,.30);
+  --vh-btn-fg:rgba(255,255,255,.85); --vh-btn-fg-hov:#fff;
+  --vh-panel:rgba(255,255,255,.03); --vh-bg-glow:#0d1015; --vh-row:rgba(255,255,255,.06);
+  --vh-cta-fg:#000;
+}
+body.theme-light{
+  --vh-bg-0:#f4f4f7; --vh-fg-0:#0b0b0f; --vh-fg-2:#5c5c66; --vh-fg-3:#888892;
+  --vh-teal:#1f8fa3; --vh-teal-glow:#6dc9d9; --vh-warm:#b8641a; --vh-ok:#1f8a55;
+  --vh-btn-bg:rgba(255,255,255,.55); --vh-btn-bg-hover:rgba(255,255,255,.78);
+  --vh-btn-border:rgba(0,0,0,.10); --vh-btn-border-hov:rgba(0,0,0,.32);
+  --vh-btn-fg:rgba(0,0,0,.78); --vh-btn-fg-hov:#000;
+  --vh-panel:rgba(0,0,0,.03); --vh-bg-glow:#ffffff; --vh-row:rgba(0,0,0,.07);
+  --vh-cta-fg:#fff;
+}
+html{ min-height:100%; }
+body{
+  min-height:100vh; min-height:100dvh;
+  background:radial-gradient(ellipse at 50% 0%, var(--vh-bg-glow) 0%, var(--vh-bg-0) 70%) fixed, var(--vh-bg-0);
+  color:var(--vh-fg-0); font-family:var(--vh-mono); font-size:13px; line-height:1.5;
+  display:flex; flex-direction:column; align-items:center;
+  padding:calc(72px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));
+}
+.brand{
+  position:absolute; top:calc(22px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%);
+  font-size:13px; letter-spacing:.02em; color:var(--vh-fg-0); font-weight:500; z-index:5; white-space:nowrap;
+  display:flex; align-items:center; padding-top:3px;
+}
+.brand a{ color:inherit; text-decoration:none; display:flex; align-items:center; }
+.vh-dlt{display:block;width:.75em;height:.75em;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linejoin:round;overflow:visible;}
+.brand a .tld{ white-space:pre; }
+.brand .dlt{ color:var(--vh-teal); font-size:18px; line-height:1; display:inline-flex; margin-right:6px; font-weight:400; }
+.brand .tld,.brand .by{ color:var(--vh-fg-3); font-weight:400; } .brand .by{ margin:0 6px; }
+#btn-theme{
+  position:absolute; top:calc(14px + env(safe-area-inset-top,0px)); right:14px; width:38px; height:38px; z-index:6;
+  display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:50%;
+  background:var(--vh-btn-bg); border:1px solid var(--vh-btn-border); color:var(--vh-btn-fg);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .15s;
+}
+#btn-theme:hover{ background:var(--vh-btn-bg-hover); border-color:var(--vh-btn-border-hov); color:var(--vh-btn-fg-hov); }
+#btn-theme svg{ width:17px; height:17px; }
+
+.wrap{ width:100%; max-width:600px; display:flex; flex-direction:column; gap:18px; }
+h1{ font-size:14px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--vh-fg-2); text-align:center; margin-bottom:4px; }
+.panel{ border:1px solid var(--vh-btn-border); background:var(--vh-panel); border-radius:14px; padding:18px 16px; display:flex; flex-direction:column; gap:14px; min-width:0; }
+.panel > header{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+h2{ font-size:11px; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:var(--vh-fg-2); }
+.hint{ font-size:11.5px; color:var(--vh-fg-3); line-height:1.55; }
+.hint.warn{ color:var(--vh-warm); }
+.status{ font-size:11.5px; min-height:17px; color:var(--vh-fg-2); }
+.status.err{ color:var(--vh-warm); }
+.status.ok{ color:var(--vh-ok); }
+.status:empty{ min-height:0; margin-top:-14px; }  /* leer: keine Lücke im Panel (Panel-gap 14px) */
+.saved{ font-size:11.5px; color:var(--vh-fg-2); }
+.pill{ font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; padding:3px 9px; border-radius:999px; border:1px solid var(--vh-btn-border-hov); color:var(--vh-fg-2); white-space:nowrap; }
+.pill.ok{ border-color:var(--vh-ok); color:var(--vh-ok); }
+.pill.warn{ border-color:var(--vh-warm); color:var(--vh-warm); }
+
+.btn{
+  appearance:none; font:inherit; font-size:12.5px; min-height:44px; padding:0 16px; border-radius:10px; cursor:pointer;
+  background:transparent; color:var(--vh-fg-0); border:1px solid var(--vh-btn-border-hov); letter-spacing:.02em;
+  transition:background .12s, border-color .12s, filter .12s; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; text-decoration:none;
+}
+.btn:hover{ background:var(--vh-btn-bg-hover); }
+.btn.primary{ background:var(--vh-teal); color:var(--vh-cta-fg); border-color:var(--vh-teal); font-weight:600; }
+.btn.primary:hover{ filter:brightness(1.08); }
+.btn.small{ min-height:36px; padding:0 12px; font-size:11.5px; }
+.btn:disabled{ opacity:.42; cursor:not-allowed; filter:none; background:transparent; }
+.btn.primary:disabled{ background:var(--vh-teal); }
+.btn:focus-visible, input:focus-visible, .seg button:focus-visible{ outline:2px solid var(--vh-teal); outline-offset:2px; }
+
+input[type=text], input[type=tel], input[type=number], input[type=time], input[type=datetime-local]{
+  font-family:var(--vh-mono); font-size:16px; min-height:44px; padding:0 12px; border-radius:10px; min-width:0;
+  border:1px solid var(--vh-btn-border-hov); background:transparent; color:var(--vh-fg-0); color-scheme:dark;
+}
+body.theme-light input{ color-scheme:light; }
+.row{ display:flex; gap:8px; align-items:stretch; flex-wrap:wrap; }
+.row > input{ flex:1 1 140px; }
+.tel{ display:flex; flex:1 1 220px; min-width:0; border:1px solid var(--vh-btn-border-hov); border-radius:10px; overflow:hidden; }
+.tel span{ display:flex; align-items:center; padding:0 10px 0 12px; color:var(--vh-fg-2); font-size:15px; border-right:1px solid var(--vh-btn-border); }
+.tel input{ border:0; border-radius:0; flex:1 1 auto; width:100%; }
+.tel:focus-within{ outline:2px solid var(--vh-teal); outline-offset:2px; }
+.tel input:focus-visible{ outline:none; }
+.kv{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.kv .v{ font-size:14px; overflow-wrap:anywhere; min-width:0; }
+.lbl{ font-size:11px; color:var(--vh-fg-3); letter-spacing:.04em; }
+.field{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+
+/* Kostenlog: Tabelle, unter 560 px als Karten */
+.tbl{ width:100%; border-collapse:collapse; font-size:12px; }
+/* Summen "hätte gekostet" / bezahlt (19.10.) */
+.sums{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+.sum{ border:1px solid var(--vh-btn-border); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:3px; min-width:0; }
+.sum b{ font-size:15px; font-variant-numeric:tabular-nums; color:var(--vh-fg-0); }
+.sum .paid, .sum .meta{ font-size:11px; color:var(--vh-fg-2); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.tbl th{ text-align:left; font-weight:500; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--vh-fg-3); padding:0 8px 8px 0; white-space:nowrap; }
+.tbl td{ padding:9px 8px 9px 0; border-top:1px solid var(--vh-row); white-space:nowrap; }
+.tbl .num{ text-align:right; font-variant-numeric:tabular-nums; padding-right:0; }
+.tbl th.num{ padding-right:0; }
+.tbl tr.total td{ font-weight:600; }
+.sub-h{ font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--vh-fg-3); margin-top:4px; }
+
+
+select{ font-family:var(--vh-mono); font-size:16px; min-height:44px; padding:0 10px; border-radius:10px; min-width:0;
+  border:1px solid var(--vh-btn-border-hov); background:transparent; color:var(--vh-fg-0); color-scheme:dark; }
+body.theme-light select{ color-scheme:light; }
+input[type=password], input[type=date]{
+  font-family:var(--vh-mono); font-size:16px; min-height:44px; padding:0 12px; border-radius:10px; min-width:0;
+  border:1px solid var(--vh-btn-border-hov); background:transparent; color:var(--vh-fg-0); color-scheme:dark;
+}
+.row > .field{ flex:1 1 140px; }
+.field > input, .field > select{ width:100%; }
+.tbl td.step{ white-space:normal; width:100%; }
+.tbl td.num, .tbl th.num{ padding-left:16px; }
+.tbl td.step .to{ color:var(--vh-fg-2); }
+.tbl .drop.hi{ color:var(--vh-warm); }
+.tbl .muted{ color:var(--vh-fg-3); }
+.meta-line{ font-size:11.5px; color:var(--vh-fg-2); font-variant-numeric:tabular-nums; }
+@media (max-width:560px){
+  .tbl thead{ display:none; }
+  .tbl, .tbl tbody, .tbl tr, .tbl td{ display:block; width:100%; }
+  .tbl tr{ border-top:1px solid var(--vh-row); padding:8px 0; display:grid; grid-template-columns:1fr auto; column-gap:10px; }
+  .tbl td{ border:0; padding:2px 0; white-space:normal; }
+  .tbl td[data-l]::before{ content:attr(data-l) " "; color:var(--vh-fg-3); font-size:10.5px; letter-spacing:.04em; }
+  .tbl td.num{ text-align:right; }
+  .tbl td.when{ grid-column:1 / -1; color:var(--vh-fg-2); font-size:11px; }
+  .tbl td.step{ grid-column:1 / -1; font-size:12.5px; padding-bottom:4px; }
+  .tbl td.num{ text-align:left; padding-left:0; }
+  .tbl td[data-l]::before{ display:block; }
+  .tbl tr{ grid-template-columns:repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width:400px){
+  .panel{ padding:16px 12px; }
+  .row > .field{ flex-basis:100%; }
+}
+</style>
+</head>
+<body>
+<script src="/konto-theme.js"></script>
+<div class="brand"><a href="/"><span class="dlt"><svg class="vh-dlt" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 4.5 37 35.5H3Z"/></svg></span><span>by</span><span class="tld"> voicehook</span></a><span class="by">·</span><span>Funnel</span></div>
+<button id="btn-theme" type="button" aria-label="Hell oder dunkel" title="Hell oder dunkel"></button>
+<main class="wrap">
+  <h1>Funnel · Schrittdauern</h1>
+  <section class="panel" aria-labelledby="h-q">
+    <header><h2 id="h-q">Abfrage</h2></header>
+    <form id="f" class="row" autocomplete="off">
+      <label class="field" style="flex-basis:100%"><span class="lbl">Admin-Schlüssel (bleibt nur in dieser Seite, nie gespeichert)</span>
+        <input id="key" type="password" autocomplete="off" spellcheck="false" required></label>
+      <label class="field"><span class="lbl">Bis Tag (UTC)</span><input id="day" type="date"></label>
+      <label class="field"><span class="lbl">Zeitraum</span>
+        <select id="days"><option value="1">1 Tag</option><option value="7" selected>7 Tage</option><option value="14">14 Tage</option><option value="35">35 Tage</option></select></label>
+      <label class="field"><span class="lbl">Quelle</span><select id="src"><option value="">Alle Quellen</option></select></label>
+      <button class="btn primary" id="go" type="submit" style="flex:1 1 100%">Laden</button>
+    </form>
+    <div class="status" id="msg" role="status"></div>
+  </section>
+  <section class="panel" id="res" aria-labelledby="h-d" hidden>
+    <header><h2 id="h-d">Übergänge</h2><span class="pill" id="range"></span></header>
+    <div class="meta-line" id="meta"></div>
+    <table class="tbl" id="tbl">
+      <thead><tr><th>Übergang</th><th class="num">n / Basis</th><th class="num">Median</th><th class="num">p75</th><th class="num">Abbruch</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="hint">n = Räume, die beide Schritte erreicht haben; Basis = Räume mit dem ersten Schritt (bei Landing: gezählte Landing-Aufrufe).
+      Dauer nur aus Räumen mit beiden Zeitstempeln (Anzahl in Klammern). Landing-Zeit gibt es erst ab diesem Release; 1 Min mit Agent liegt per Definition 60 s nach dem Beitritt.
+      Landing &rarr; Call zählt nur Räume der Tage, für die es Landing-Zahlen gibt.</p>
+    <p class="hint" id="order-note">Der Funnel ist nicht streng hintereinander: Ein Schritt zählt auch, wenn er vor dem vorigen passiert ist. Wer sich zum Beispiel schon vor dem Call anmeldet, zählt bei Login in n, bekommt aber keine Dauer.</p>
+  </section>
+</main>
+<script src="/admin-funnel.js"></script>
+</body>
+</html>

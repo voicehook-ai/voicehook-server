@@ -1,0 +1,61 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "displayName": "voicehook.ai",
+    "identifier": "voicehook.ai",
+    "documentationUrl": "https://voicehook.ai/docs/mcp"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:voicehook.ai:voicehook:mcp",
+      "type": "application/mcp-server-card+json",
+      "description": "See which of your coding agents is waiting on a decision from you, and answer it. One board for status, tasks and open decisions across sessions, with a coordinator you talk to. Remote MCP server (Streamable HTTP) at https://voicehook.ai/mcp: a coding agent starts or joins a browser call with its user, keeps a status board and an activity feed up to date, and puts each question the user decides on a Decision Board with buttons; the answer comes back as an event. A voicebot in the call speaks the agent's messages and passes on what the person says as text. Use when an agent runs a longer task and its user wants to follow progress or answer open questions without reading the terminal, when the user asks the agent to call them, or when the user shares a voicehook invite link. Tools: create_call, join, next, say, status, activity, show, decide, decisions, tasks, task, leave. Sessions on the user's own machine are not visible to the MCP server; the voicehook-agent CLI feeds several local sessions into one call. Free minutes every day (about 10), then prepaid credit from 10 EUR, no subscription. Usage guide for agents: https://voicehook.ai/agent/mcp/SKILL.md.",
+      "tags": [
+        "mcp",
+        "coding-agents",
+        "decisions",
+        "status-board",
+        "tasks",
+        "voice"
+      ],
+      "data": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+        "name": "io.github.voicehook-ai/voicehook",
+        "version": "1.0.0",
+        "title": "voicehook.ai",
+        "description": "See which of your coding agents is waiting on a decision from you, and answer it.",
+        "websiteUrl": "https://voicehook.ai",
+        "icons": [
+          {
+            "src": "https://voicehook.ai/brand/voicehook-icon.svg",
+            "mimeType": "image/svg+xml",
+            "sizes": [
+              "any"
+            ]
+          },
+          {
+            "src": "https://voicehook.ai/brand/voicehook-icon.png",
+            "mimeType": "image/png",
+            "sizes": [
+              "1024x1024"
+            ]
+          }
+        ],
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://voicehook.ai/mcp",
+            "headers": [
+              {
+                "name": "Authorization",
+                "description": "Optional. `Bearer <agent key>` of a voicehook account; create_call then opens the call under that account. The server works without this header.",
+                "isRequired": false,
+                "isSecret": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

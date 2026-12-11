@@ -1,0 +1,211 @@
+/* Decision Board (Produktentscheidung 10.10.2026): Panel "Entscheidungen" im Muster von Statusboard und
+   Aktivität (.vh-opp-pan, Kopf .vh-opp-hd), Knopf in der Reihe oben rechts. Nur vorhandene
+   Tokens (--vh-btn-*, Akzent --vh-pan-acc = Stilfarbe, hell abgedunkelt; Produktentscheidung 19.10.: keine festen
+   Farben), Pills wie der Takt-Regler, Daumen als SVG.
+   Kein Positions-CSS fürs Panel: Ort bestimmt #vh-opp (Desktop) bzw. das Bottom-Sheet (Handy). */
+#btn-vh-dec { right: 298px; }
+@media (max-width: 640px) { html:not(.vh-phone) #btn-vh-dec { right: 106px; } }
+html.vh-phone #btn-vh-dec { right: calc(var(--vhm-sar) + 116px); }
+
+/* Zähler offener Entscheidungen: am Knopf und im Panelkopf */
+.vh-dec-n { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px;
+  box-sizing: border-box; border-radius: 999px; background: var(--vh-pan-acc); color: var(--vh-bg-0);
+  font: 600 10px/16px ui-monospace, Menlo, monospace; text-align: center; pointer-events: none; }
+.vh-dec-n[hidden] { display: none; }
+body.theme-light .vh-dec-n { color: var(--vh-fg-0); }
+.vh-dec-cnt { margin-left: 6px; }
+.vh-dec-cnt[hidden] { display: none; }
+
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-k { opacity: .5; font-size: 10px; margin: 6px 0 2px; text-transform: none; }
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-k:first-child { margin-top: 0; }
+/* Versions-Hinweis (decisions.js verText): Schrift wie die Abschnitts-Köpfe, ganz unten */
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-ver { opacity: .5; font-size: 10px; margin-top: 8px; overflow-wrap: anywhere; }
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-ver[hidden] { display: none; }
+html.vh-phone :is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-ver { font-size: 11px; }
+.vh-dec-it { padding: 6px 0 7px; }
+.vh-dec-it + .vh-dec-it { border-top: 1px solid var(--vh-btn-border); }
+.vh-dec-q { overflow-wrap: anywhere; }
+/* Details je Frage (Produktentscheidung 21.10.2026): Pfeil rechts neben dem Fragetext, darunter context und FAQ; nur Stil-Tokens,
+   Marke der Abschnitte (Was / Warum / Bei Ja / Bei Nein) in Stilfarbe wie die Empfehlung */
+.vh-dec-more { appearance: none; float: right; display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; margin: -3px 0 0 6px; padding: 0; border: 0; border-radius: 999px; background: none;
+  color: var(--vh-btn-fg); cursor: pointer; transition: color .2s, background .2s; }
+.vh-dec-more svg { width: 15px; height: 15px; display: block; transition: transform .2s; }
+.vh-dec-more.on svg { transform: rotate(180deg); }
+.vh-dec-more:hover, .vh-dec-more.on { color: var(--vh-pan-acc); background: var(--vh-btn-bg-hover); }
+.vh-dec-more:focus-visible { outline: 2px solid var(--vh-pan-acc); outline-offset: 1px; }
+.vh-dec-det { clear: both; margin: 5px 0 2px; padding: 2px 0 2px 9px; border-left: 2px solid color-mix(in srgb, var(--vh-pan-acc) 35%, transparent);
+  line-height: 1.45; overflow-wrap: anywhere; }
+.vh-dec-det[hidden] { display: none; }
+.vh-dec-p { margin: 0 0 4px; }
+.vh-dec-p:last-child { margin-bottom: 0; }
+.vh-dec-lbl { font-weight: 600; color: var(--vh-pan-acc); }
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-ul { margin: 0 0 4px; }
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-ul li { padding-left: 12px; margin: 0 0 1px; }
+/* Stichpunkt statt der Checkbox der Board-Listen (.vh-opp-pan li::before) */
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-ul li::before { top: .62em; left: 3px; width: 4px; height: 4px; border: 0; border-radius: 50%; background: currentColor; opacity: .6; }
+.vh-dec-faqh { margin: 6px 0 2px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--vh-pan-acc); opacity: .85; }
+.vh-dec-faq { margin: 0; }
+.vh-dec-faq dt { font-weight: 600; margin: 3px 0 0; }
+.vh-dec-faq dd { margin: 0 0 2px; opacity: .85; }
+.vh-dec-no { font-weight: 600; font-variant-numeric: tabular-nums; }
+.vh-dec-ag { font-weight: 600; }
+/* "automatisch erkannt" (question_check.py, Produktentscheidung 20.10.): klein wie die Empfehlung, Stilfarbe, gestrichelt */
+.vh-dec-auto { display: inline-block; padding: 0 6px; border: 1px dashed color-mix(in srgb, var(--vh-pan-acc) 60%, transparent);
+  border-radius: 999px; font-size: 9.5px; line-height: 15px; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--vh-pan-acc); vertical-align: 1px; white-space: nowrap; }
+html.vh-phone .vh-dec-auto { font-size: 10.5px; line-height: 17px; }
+.vh-dec-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.vh-dec-opt, .vh-dec-th { appearance: none; font: inherit; color: var(--vh-btn-fg); cursor: pointer;
+  background: var(--vh-btn-bg); border: 1px solid var(--vh-btn-border); border-radius: 999px;
+  transition: color .2s, border-color .2s, background .2s, opacity .2s; }
+.vh-dec-opt { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; max-width: 100%;
+  padding: 3px 10px; text-align: left; overflow-wrap: anywhere; }
+.vh-dec-opt .vh-dec-l { opacity: .55; font-weight: 600; }
+.vh-dec-opt .vh-dec-rec { flex: none; font-size: 9.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--vh-pan-acc); }
+.vh-dec-opt.rec { border-color: color-mix(in srgb, var(--vh-pan-acc) 55%, transparent); }
+.vh-dec-opt.sel, .vh-dec-th.sel { color: var(--vh-btn-fg-hov); background: color-mix(in srgb, var(--vh-pan-acc) 16%, transparent); border-color: var(--vh-pan-acc); }
+.vh-dec-opt:hover, .vh-dec-th:hover { color: var(--vh-btn-fg-hov); border-color: var(--vh-btn-border-hov); background: var(--vh-btn-bg-hover); }
+.vh-dec-opt:focus-visible, .vh-dec-th:focus-visible { outline: 2px solid var(--vh-pan-acc); outline-offset: 1px; }
+.vh-dec-opt:disabled, .vh-dec-th:disabled { cursor: default; opacity: .5; }
+.vh-dec-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+/* Eigene Antwort (Produktentscheidung 19.10.): klein neben Ja/Nein, beim Fokus volle Breite; nur Stil-Tokens */
+.vh-dec-own { display: flex; flex: 0 1 150px; min-width: 96px; margin: 0; transition: flex-basis .2s; }
+.vh-dec-own:focus-within { flex: 1 1 100%; }
+.vh-dec-own-in { box-sizing: border-box; width: 100%; min-height: 28px; padding: 3px 10px; font: inherit; color: var(--vh-btn-fg-hov);
+  background: var(--vh-btn-bg); border: 1px dashed var(--vh-btn-border); border-radius: 999px; }
+.vh-dec-own-in::placeholder { color: var(--vh-btn-fg); opacity: .5; }
+.vh-dec-own-in:hover { border-color: var(--vh-btn-border-hov); }
+.vh-dec-own-in:focus { outline: none; border-style: solid; border-color: var(--vh-pan-acc); }
+.vh-dec-own-in:disabled { opacity: .5; }
+.vh-dec-th { min-height: 28px; padding: 3px 12px 3px 10px; display: inline-flex; align-items: center; gap: 6px; }
+.vh-dec-th svg { flex: none; width: 15px; height: 15px; display: block; }
+.vh-dec-hint { opacity: .55; font-size: 10px; margin-left: 4px; }
+/* Sende-Countdown (Produktentscheidung 19.10.): vorgemerkte Wahl gestrichelt in Stilfarbe, "sendet in N s", Abbrechen;
+   "Antwort ändern" an beantworteten Fragen */
+.vh-dec-opt.pend, .vh-dec-th.pend { color: var(--vh-btn-fg-hov); border-style: dashed; border-color: var(--vh-pan-acc);
+  background: color-mix(in srgb, var(--vh-pan-acc) 9%, transparent); }
+.vh-dec-undo { font-size: 10px; color: var(--vh-pan-acc); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.vh-dec-cancel, .vh-dec-editb { appearance: none; background: none; border: 0; padding: 2px 4px; font: inherit; font-size: 10px; cursor: pointer;
+  color: var(--vh-btn-fg); text-decoration: underline; text-underline-offset: 2px; opacity: .8; }
+.vh-dec-cancel:hover, .vh-dec-editb:hover { opacity: 1; color: var(--vh-pan-acc); }
+.vh-dec-cancel:focus-visible, .vh-dec-editb:focus-visible { outline: 2px solid var(--vh-pan-acc); outline-offset: 1px; border-radius: 3px; }
+.vh-dec-editb { margin-left: 6px; }
+.vh-dec-it.done { opacity: .55; }
+.vh-dec-res { margin-top: 3px; font-size: 10px; overflow-wrap: anywhere; }
+.vh-dec-res b { font-weight: 600; }
+/* Zustell-Quittung je Helfer-Karte (Inhaber Karte 9): Punkt + Satz. Offen = gedämpft, angekommen = Akzent. */
+.vh-dec-deliv { margin-top: 2px; font-size: 10px; opacity: .5; display: flex; align-items: center; gap: 5px; }
+.vh-dec-deliv::before { content: ''; width: 5px; height: 5px; border-radius: 50%; flex: 0 0 auto;
+  background: currentColor; opacity: .5; }
+.vh-dec-deliv.ok { opacity: .8; color: var(--vh-pan-acc); }
+.vh-dec-deliv.ok::before { opacity: 1; }
+.vh-dec-empty { opacity: .38; font-style: italic; }
+/* Block "Beantwortet" (Produktentscheidung 19.10.): unter allen offenen Fragen, zugeklappt; Kopf im Stil der Sektionsköpfe */
+.vh-dec-done-hd { appearance: none; display: flex; align-items: center; width: 100%; margin: 10px 0 0; padding: 7px 0 0; background: none; border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--vh-pan-acc) 25%, transparent); font: inherit; font-size: 10px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--vh-pan-acc); cursor: pointer; text-align: left; }
+.vh-dec-done-hd:focus-visible { outline: 1px solid var(--vh-pan-acc); outline-offset: 2px; border-radius: 3px; }
+.vh-dec-done-hd .vh-sec-tw { display: inline-block; width: 1.1em; opacity: .55; }
+.vh-dec-done-sec .vh-dec-it.done { opacity: .7; }
+body.theme-light .vh-dec-opt.sel, body.theme-light .vh-dec-th.sel { background: color-mix(in srgb, var(--vh-pan-acc) 12%, transparent); }
+
+/* Handy: Tippziele 44 px, Knopf in der zweiten Reihe links neben Statusboard und Aktivität */
+html.vh-phone .vh-dec-n { top: -3px; right: -3px; }
+html.vh-phone .vh-dec-opt { min-height: 44px; padding: 6px 14px; }
+html.vh-phone .vh-dec-th { min-height: 44px; padding: 6px 16px 6px 14px; }
+html.vh-phone .vh-dec-own-in { min-height: 44px; font-size: 16px; }   /* 16 px: iOS zoomt nicht beim Fokus */
+html.vh-phone .vh-dec-th svg { width: 19px; height: 19px; }
+/* rechter Rand 0 (Produktentscheidung 06.11., Punchliste 7): negative Ränder ragten über die Scroll-Liste hinaus und wurden abgeschnitten */
+html.vh-phone .vh-dec-more { width: 44px; height: 44px; margin: -12px 0 -6px 4px; }
+html.vh-phone .vh-dec-more svg { width: 19px; height: 19px; }
+html.vh-phone :is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-ul li { padding-left: 14px; }
+html.vh-phone :is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-ul li::before { top: .6em; width: 5px; height: 5px; }
+html.vh-phone .vh-dec-faqh { font-size: 11px; }
+html.vh-phone :is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-k, html.vh-phone .vh-dec-res, html.vh-phone .vh-dec-hint { font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { .vh-dec-opt, .vh-dec-th, .vh-dec-own, .vh-dec-more, .vh-dec-more svg { transition: none; } }
+
+/* Kartentyp "Arbeit abgeschlossen" (Produktentscheidung 23.10.2026): eigene Kartenform, sichtbar anders gefärbt im Session-Theme;
+   nur Stil-Tokens (--vh-pan-acc = Stilfarbe des Styles, --vh-btn-*), keine neuen Farben. Kein Ja/Nein, nur "Gesehen". */
+.vh-dec-it.vh-dec-fin { margin: 4px 0 6px; padding: 8px 10px 9px 11px; border: 1px solid color-mix(in srgb, var(--vh-pan-acc) 38%, transparent);
+  border-left: 3px solid var(--vh-pan-acc); border-radius: 10px; background: color-mix(in srgb, var(--vh-pan-acc) 9%, transparent); }
+.vh-dec-fin + .vh-dec-it:not(.vh-dec-fin) { border-top: 0; }
+.vh-dec-fin-hd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; font-size: 10px; letter-spacing: .04em; overflow-wrap: anywhere; }
+.vh-dec-fin-ic { flex: none; width: 13px; height: 13px; color: var(--vh-pan-acc); stroke-width: 2.4; }
+.vh-dec-fin-k { font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--vh-pan-acc); }
+.vh-dec-live { display: inline-block; padding: 0 6px; border-radius: 999px; font-size: 9.5px; line-height: 15px; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--vh-bg-0); background: var(--vh-pan-acc); white-space: nowrap; }
+body.theme-light .vh-dec-live { color: var(--vh-fg-0); background: color-mix(in srgb, var(--vh-pan-acc) 30%, transparent); }
+.vh-dec-fin-t { margin-top: 4px; font-weight: 600; color: var(--vh-btn-fg-hov); }
+.vh-dec-fin-s { margin: 3px 0 0; line-height: 1.45; overflow-wrap: anywhere; opacity: .9; }
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-ev { margin: 5px 0 0; }
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-ev li { padding-left: 14px; margin: 0 0 1px; overflow-wrap: anywhere; }
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-ev li::before { top: .5em; left: 2px; width: 6px; height: 3px; border: 0; border-left: 1.5px solid var(--vh-pan-acc);
+  border-bottom: 1.5px solid var(--vh-pan-acc); border-radius: 0; transform: rotate(-45deg); background: none; opacity: .9; }
+.vh-dec-ev-a { color: var(--vh-pan-acc); text-decoration: underline; text-underline-offset: 2px; }
+.vh-dec-ev-a:hover { color: var(--vh-btn-fg-hov); }
+.vh-dec-ev-a:focus-visible { outline: 2px solid var(--vh-pan-acc); outline-offset: 1px; border-radius: 3px; }
+.vh-dec-fin-ask { margin: 6px 0 0; overflow-wrap: anywhere; }
+.vh-dec-seen { appearance: none; font: inherit; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 12px 3px 10px;
+  cursor: pointer; color: var(--vh-btn-fg-hov); background: color-mix(in srgb, var(--vh-pan-acc) 16%, transparent);
+  border: 1px solid var(--vh-pan-acc); border-radius: 999px; transition: color .2s, border-color .2s, background .2s, opacity .2s; }
+.vh-dec-seen svg { flex: none; width: 15px; height: 15px; display: block; stroke-width: 2.2; }
+.vh-dec-seen:hover { background: color-mix(in srgb, var(--vh-pan-acc) 26%, transparent); }
+.vh-dec-seen:focus-visible { outline: 2px solid var(--vh-pan-acc); outline-offset: 1px; }
+.vh-dec-seen:disabled { cursor: default; opacity: .5; }
+.vh-dec-seen.pend { border-style: dashed; background: color-mix(in srgb, var(--vh-pan-acc) 9%, transparent); }
+.vh-dec-fin .vh-dec-own { flex: 1 1 150px; }
+html.vh-phone .vh-dec-seen { min-height: 44px; padding: 6px 16px 6px 14px; }
+html.vh-phone .vh-dec-seen svg { width: 19px; height: 19px; }
+html.vh-phone .vh-dec-fin-hd, html.vh-phone .vh-dec-live { font-size: 11px; }
+html.vh-phone .vh-dec-live { line-height: 17px; }
+@media (prefers-reduced-motion: reduce) { .vh-dec-seen { transition: none; } }
+
+/* Helfer-Gruppe (Relay, Produktentscheidung 19.10.): Rahmen und Kopf aus .vh-grp (voice.html), hier nur Abstand */
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-grp { margin-top: 8px; padding-top: 2px; }
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-grp .vh-dec-k:first-of-type { margin-top: 2px; }
+
+/* Board-Hygiene (Produktentscheidung 26.10.2026): veraltete Karte = Marke "veraltet" (Stil wie "automatisch erkannt") plus X, das sie
+   nur in diesem Browser ausblendet; nur Stil-Tokens, keine neuen Farben */
+.vh-dec-stale { opacity: .85; }
+.vh-dec-x { appearance: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 6px; padding: 0; float: right;
+  background: none; border: 0; border-radius: 50%; color: var(--vh-pan-acc); opacity: .7; cursor: pointer; vertical-align: -3px; }
+.vh-dec-x svg { width: 12px; height: 12px; }
+.vh-dec-x:hover, .vh-dec-x:focus-visible { opacity: 1; background: color-mix(in srgb, var(--vh-pan-acc) 14%, transparent); }
+html.vh-phone .vh-dec-x { width: 44px; height: 44px; margin: -14px 0 -14px 0; vertical-align: middle; }
+html.vh-phone .vh-dec-x svg { width: 16px; height: 16px; }
+
+/* Hinweis "N neue unten": klein, gedämpft, klebt am unteren Rand des Panels bis die neuen Karten sichtbar sind */
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-newb { appearance: none; position: sticky; bottom: 0; display: block; width: 100%; margin: 6px 0 0; padding: 4px 8px;
+  font: inherit; font-size: 10px; text-align: center; color: var(--vh-pan-acc); opacity: .85; cursor: pointer;
+  background: var(--vh-pan-glass, rgba(14,16,22,.9)); border: 1px solid color-mix(in srgb, var(--vh-pan-acc) 35%, transparent); border-radius: 8px; }
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-newb:hover { opacity: 1; background: var(--vh-btn-bg-hover); }
+:is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-newb:focus-visible { outline: 2px solid var(--vh-pan-acc); outline-offset: 1px; }
+html.vh-phone :is(#vh-opp-dec, .vh-kb-dech, .vh-dec-full) .vh-dec-newb { font-size: 11px; min-height: 32px; }
+/* Inhaber: dasselbe Board im Abschnitt Entscheidungen des Kanbans (kanban.js .vh-kb-dech); Klick öffnet groß
+   (Lightbox #vh-lb, .vh-dec-full, wie die Kanban-Karten): dort lesbar größer, Listen ohne Panel-Kästchen */
+.vh-kb-dech .vh-dec-it { cursor: pointer; }
+.vh-dec-full { zoom: 1.35; }
+.vh-dec-full ul { list-style: none; padding-left: 0; margin: 0; }
+.vh-dec-full li { position: relative; }
+
+/* Grafik an der Karte (Produktentscheidung 06.11., Punchliste 1; decisions.js graphicEl): klein in der Karte, Klick öffnet die
+   Vollansicht; dort groß. Nur <img>, transparenter Grund; Farben setzt decisions.js je Theme ein */
+.vh-dec-gfx { appearance: none; display: block; margin: 6px 0 2px; padding: 0; border: 0; background: none; cursor: zoom-in;
+  max-width: 100%; border-radius: 6px; }
+.vh-dec-gfx img { display: block; max-width: 100%; max-height: 96px; width: auto; height: auto; }
+.vh-dec-gfx:hover, .vh-dec-gfx:active { background: none; border: 0; }   /* nicht die Fläche von button:hover */
+.vh-dec-gfx:focus-visible { outline: 2px solid var(--vh-pan-acc); outline-offset: 2px; }
+.vh-dec-full .vh-dec-gfx { cursor: default; margin: 8px 0 4px; }
+.vh-dec-full .vh-dec-gfx img { max-height: min(34vh, 300px); min-height: 120px; }
+html.vh-phone .vh-dec-gfx img { max-height: 120px; }
+/* Tastatur-Hinweis der Vollansicht (Punchliste 5): einmal, unten, wegklickbar */
+.vh-dec-kbd { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; margin: 12px 0 0; padding: 3px 4px 3px 10px;
+  font-size: 9.5px; color: var(--vh-btn-fg); border: 1px solid color-mix(in srgb, var(--vh-pan-acc) 35%, transparent);
+  border-radius: 999px; background: var(--vh-btn-bg); overflow-wrap: anywhere; }
+.vh-dec-kbd-x { appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
+  padding: 0; border: 0; border-radius: 50%; background: none; color: var(--vh-btn-fg); cursor: pointer; }
+.vh-dec-kbd-x svg { width: 11px; height: 11px; }
+.vh-dec-kbd-x:hover, .vh-dec-kbd-x:focus-visible { color: var(--vh-pan-acc); background: var(--vh-btn-bg-hover); }
+/* Fokus-Ring der Wahlknöpfe (Tastatur) nicht am linken Rand der Vollansicht abschneiden */
+.vh-dec-full { padding: 0 3px; }

@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>voicehook — ring lab</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --vh-bg-0: #000000;
+  --vh-fg-0: #f4f4f7;
+  --vh-fg-3: #55555f;
+  --vh-teal: #6dc9d9;
+  --vh-mono: "Geist Mono", "JetBrains Mono", "SF Mono", Menlo, monospace;
+}
+html, body { height: 100%; }
+body {
+  background: #000;
+  overflow: hidden; font-family: var(--vh-mono); color: var(--vh-fg-0);
+  touch-action: none;
+}
+canvas { display: block; }
+#label {
+  position: fixed; top: 22px; left: 50%; transform: translateX(-50%);
+  font-size: 13px; letter-spacing: 0.02em; font-weight: 500; pointer-events: none;
+}
+#label .dlt { color: var(--vh-teal); font-size: 18px; margin-right: 6px; }
+#label .tld { color: var(--vh-fg-3); }
+#toast {
+  position: fixed; top: 52px; left: 50%; transform: translateX(-50%);
+  font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.7);
+  opacity: 0; transition: opacity .35s; pointer-events: none;
+}
+#toast.show { opacity: 1; }
+#hud {
+  position: fixed; left: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  font-size: 11px; color: rgba(255,255,255,.55);
+}
+#hud button {
+  background: rgba(0,0,0,.42); border: 1px solid rgba(255,255,255,.10); color: rgba(255,255,255,.85);
+  padding: 7px 14px; border-radius: 3px; font: inherit; letter-spacing: .1em; cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+#hud button:hover { border-color: rgba(255,255,255,.3); color: #fff; }
+#hud button.on { border-color: var(--vh-teal); color: var(--vh-teal); }
+#hud #btn-rec.rec { border-color: #ff4d4d; color: #ff4d4d; animation: recblink 1.2s infinite; }
+@keyframes recblink { 50% { opacity: .55; } }
+#msrc { display: none; gap: 0; }
+#msrc.show { display: flex; }
+#fctl { display: none; gap: 4px; }
+#fctl.show { display: flex; }
+#msrc button { border-radius: 0; margin-left: -1px; padding: 7px 10px; }
+#msrc button:first-child { border-radius: 3px 0 0 3px; }
+#msrc button:last-child { border-radius: 0 3px 3px 0; }
+#fps { min-width: 120px; }
+#hud a { color: rgba(255,255,255,.55); }
+#pal {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 7px; align-items: center;
+  padding: 8px 12px; border-radius: 16px;
+  background: rgba(0,0,0,.42); border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(8px);
+}
+#pal .row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; justify-content: center; }
+#pal button {
+  width: 18px; height: 18px; border-radius: 50%; padding: 0; cursor: pointer;
+  background: var(--c); background-size: cover; border: 1px solid rgba(255,255,255,.18);
+  transition: transform .2s, box-shadow .2s;
+}
+#pal .styles button { width: 26px; height: 26px; }
+#pal button:hover { transform: scale(1.15); }
+#pal button.on { box-shadow: 0 0 0 2px #000, 0 0 0 3px rgba(255,255,255,.85); }
+#pal .rnd { background: none; color: rgba(255,255,255,.7); font: 13px var(--vh-mono); border-color: rgba(255,255,255,.25); line-height: 1; }
+#keys { position: fixed; right: 16px; bottom: 16px; font-size: 10px; color: rgba(255,255,255,.35); letter-spacing: .08em; text-align: right; line-height: 1.6; pointer-events: none; }
+@media (max-width: 1100px) { #pal { bottom: 64px; } #keys { display: none; } }
+@media (max-width: 760px) {
+  #pal { left: 16px; right: 16px; transform: none; padding: 6px 8px; }
+  #pal button { width: 20px; height: 20px; }
+  #pal .styles button { width: 24px; height: 24px; }
+  #label { font-size: 11px; top: 14px; }
+  .lil-gui.root { max-height: 60vh; }
+}
+html.embed #label, html.embed #hud, html.embed #pal, html.embed #keys, html.embed #toast, html.embed .lil-gui, html.embed #brand, html.embed header { display: none !important; }
+</style>
+</head>
+<body>
+<div id="label"><span class="dlt">∆</span>voicehook<span class="tld">.ai</span> · ring lab</div>
+<div id="toast"></div>
+<div id="pal"><div class="row styles"></div><div class="row pals"></div><div class="row procs"></div></div>
+<div id="hud">
+  <button id="btn-mic" title="Microphone (voice)">MIC</button>
+  <button id="btn-music" title="Music Mode (M)">MUSIC</button>
+  <div id="msrc">
+    <button data-src="mic" title="Microphone without voice filters">mic</button>
+    <button data-src="tab" title="Audio from a browser tab">tab</button>
+    <button data-src="system" title="System audio">system</button>
+    <button data-src="file" title="Play a music file (or drop it on the page)">♪ file</button>
+  </div>
+  <div id="fctl">
+    <button id="btn-play" title="Play / pause music file (space)">❚❚</button>
+    <button id="btn-mute" title="Mute speakers — ring and recording keep the music">🔊</button>
+  </div>
+  <input id="music-file" type="file" accept="audio/*" hidden>
+  <button id="btn-sim" title="Simulated voice / music">SIM</button>
+  <button id="btn-rec" title="Record with audio (R)">● REC</button>
+  <span id="fps">– fps</span>
+  <a href="original.html" target="_blank">original ↗</a>
+</div>
+<div id="keys">← → style · ↑ ↓ / scroll zoom · M music · R rec</div>
+
+<script>
+  // Cache-Bust: Daten-Dateien immer frisch laden (sonst zeigt Chrome alte Presets)
+  for (const f of ['live-palettes.js', 'live-styles.js', 'lab-presets.js'])
+    document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>');
+</script>
+<script type="importmap">
+{"imports":{
+  "three":"/vendor/three@0.170.0/three.module.js",
+  "lil-gui":"/vendor/lil-gui@0.19.2/lil-gui.esm.min.js"
+}}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import GUI from 'lil-gui';
+// ?embed=1: läuft als iframe in voice.html — keine eigene Oberfläche, Audio = Quelle der Haupt-Seite
+const EMBED = new URLSearchParams(location.search).has('embed');
+if (EMBED) document.documentElement.classList.add('embed');
+
+// ── Design-Parameter (alles live per GUI tweakbar) ─────────────────────────
+const P = {
+  count: 150000,
+  haloShare: 0.18,
+  rMajor: 2.79,
+  rMinor: 1.28,
+  size: 11,
+  calm: 0.99,           // Master-Ruhe: 0 = wild, 1 = fast still
+  musicCalm: 0.99,         // Ruhe im Music Mode (lebendiger)
+  flow: 0.055,          // Strömung entlang des Rings
+  twist: 0,         // Rotation um die Tube → 3D-Verdrillung
+  noiseAmp: 0,
+  noiseFreq: 5,
+  audioPush: 1.5,
+  musicPush: 0,         // Spektrum-Ausschlag im Music Mode
+  focus: 7.8,           // Fokus-Distanz (DOF)
+  dof: 1.06,             // Bokeh-Stärke
+  rim: 2.75,             // Fresnel-Silhouette
+  light: 1.1,           // Lambert-Anteil
+  depthFade: 0.55,
+  tilt: 0,              // Grund-Neigung (rad) — Standard 0 (Inhaber 2026-10-16)
+  parallax: 0.6,
+  colA: '#0f3a44',      // Schatten / Tiefe
+  colB: '#6dc9d9',      // Teal (CI)
+  colC: '#684018',      // Warm (Sprache)
+  exposure: 1.9,
+  lutGain: 4,         // Helligkeit der Live-Muster (Planeten/Fell/Inseln)
+  glow: 1.25,
+  dpr: Math.min(1.5, devicePixelRatio),
+  style: 'p:jarvis',
+  cluster: 1,        // wie Live: 0 diffus … 1 gruppiert (Fell-Maßstab / Inselgröße)
+  hue: 0.01,           // Hue-Shift (Turns, wie Live ±0.30)
+  freqColor: 0.46,      // 0 Farbe nur aus Licht · 1 Farbe = Frequenz-Position (wie Live: hue ∝ Frequenz)
+  patternTwist: true, // Twist auch bei Muster-Styles (rollt, Fell zerfällt dann zu Sprenkeln)
+  recMode: 'ui',      // Aufnahme: 'ui' = Tab/Bildschirm inkl. Panel · 'ring' = nur Ring
+  recMic: false,        // Stimme mit aufnehmen (Modus ui)
+  recMicGain: 1,
+  bandGain: 3,        // wie stark eine Insel auf ihr Frequenzband reagiert
+  // Music FX (einzeln abschaltbar, zum Testen)
+  satSpeed: 0.05,      // Satelliten: Umlauf-Tempo (rad/s)
+  satInc: 0.65,           // Neigung der Bahnen (0 = alle in Ringebene)
+  satEject: 1.4,         // Bass/Kick schleudert nach außen
+  fxBreath: true, fxBreathAmt: 0.12,   // Musik: Kamera atmet langsam raus und zurück (32 Beats je Zyklus)
+  satBpm: true,        // Musik: Umlauf-Tempo folgt den erkannten BPM (120 BPM = satSpeed)
+  keepSize: true,                    // Style-Wechsel ändert Partikelgröße + Zoom nicht
+  fxPunch: true,  fxPunchAmt: 0.25,   // A: Kick → Ring atmet, Licht-Blitz, Kamera-Punch
+  fxBeatShow: true, fxBeats: 8,      // B: Auto-Show wechselt auf dem Beat (alle N Beats) + sofort beim Drop
+  fxEq: true,     fxEqAmt: 0.7,      // C: Rund-EQ: Frequenz = Winkel am Ring (Bass unten, Höhen oben)
+  fxWave: true,   fxWaveAmt: 0,      // D: jeder Beat schickt eine Welle von innen nach außen
+};
+
+const P0 = Object.assign({}, P);   // Code-Standard (Reset-Knopf in voice.html: LAB_API.def)
+
+// ── Mobile: Deckel für Partikel + Auflösung (Overdraw der Bokeh-Sprites ist der Engpass) ──
+const MOBILE = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
+const MOBILE_MAX = 80000;   // fps-Test regelt bei Bedarf herunter
+if (MOBILE) { P.count = Math.min(P.count, MOBILE_MAX); P.dpr = Math.min(1.5, devicePixelRatio); }   // Handy: 1,5 (17.10. akkuschonend; 2 = 78 % mehr Pixel, 1,25 war verschwommen)
+// Handy: höchstens 30 Bilder/s (Produktentscheidung 17.10.: Akku). Zeichnen dominiert die Last, halbe Bildrate
+// halbiert sie; Bewegung ist zeitbasiert (dt), also gleich schnell.
+const FPS_CAP_MS = MOBILE ? 1000 / 30 - 4 : 0;
+// Leistungsstufe (voice.html Qualitätsleiste → LAB_API.tier). ultra = unverändert. mid/eco: weniger
+// gezeichnete Partikel (Puffer bleibt voll, lumK gleicht die Helligkeit aus wie bei der fps-Regelung),
+// geringere Pixeldichte, Bildraten-Deckel, Aurora-Stufe; lum hebt die Helligkeit auf Ultra-Niveau (gemessen). Handy: Pixeldichte bleibt (1,25 war verschwommen).
+const TIERS = MOBILE
+  ? { ultra: { n: 1, dpr: 0, fps: 0, aq: 3, lum: 1 }, mid: { n: 0.75, dpr: 0, fps: 0, aq: 3, lum: 1.1 }, eco: { n: 0.5, dpr: 0, fps: 0, aq: 1, lum: 1.25 } }
+  : { ultra: { n: 1, dpr: 0, fps: 0, aq: 3, lum: 1 }, mid: { n: 0.73, dpr: 1.25, fps: 60, aq: 2, lum: 1.14 }, eco: { n: 0.4, dpr: 1, fps: 30, aq: 1, lum: 1.5 } };
+const TIER_ORDER = ['ultra', 'mid', 'eco'];
+let tier = 'ultra', T = TIERS.ultra, capMs = FPS_CAP_MS, tierSlowS = 0, tierCalmUntil = 0, tierAutoDown = false, tierAutoOn = true;
+const tierN = () => Math.floor(P.count * T.n);
+let bgHalf = false;   // voice.html Handy B: Ring als Hintergrund hinter Glas, Zeichenpuffer in halber Auflösung (min(DPR, 2) / 2)
+const tierDpr = () => { const r = T.dpr ? Math.min(P.dpr, T.dpr) : P.dpr; return bgHalf ? Math.min(r, Math.min(2, devicePixelRatio) / 2) : r; };
+function applyDpr() { const r = tierDpr(); renderer.setPixelRatio(r); U.uPR.value = r; }
+function setTier(name, auto) {
+  if (!TIERS[name]) return;
+  if (!auto) tierAutoDown = false;
+  tierSlowS = 0; tierCalmUntil = performance.now() / 1000 + 10;
+  if (name === tier) return;
+  tier = name; T = TIERS[name];
+  capMs = T.fps ? Math.max(FPS_CAP_MS, 1000 / T.fps - 4) : FPS_CAP_MS;   // -4: rAF-Raster nicht verfehlen
+  applyDpr();
+  drawN = tierN(); geo.setDrawRange(0, drawN); fpsMax = 0; fpsProbe = null;
+}
+
+// ── Renderer / Scene ───────────────────────────────────────────────────────
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(P.dpr);
+renderer.setSize(innerWidth, innerHeight);
+renderer.setClearColor(0x000000, 1);
+document.body.appendChild(renderer.domElement);
+
+const scene  = new THREE.Scene();
+// Vignette-BG als Textur (opaker Canvas → additive Partikel ohne Alpha-Artefakte)
+{
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(256, 280, 0, 256, 280, 360);
+  g.addColorStop(0, '#071216'); g.addColorStop(0.45, '#020506'); g.addColorStop(0.8, '#000');
+  x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+  scene.background = new THREE.CanvasTexture(c);
+  scene.background.colorSpace = THREE.SRGBColorSpace;
+}
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 100);
+const CAM0 = new THREE.Vector3(0, -1.4, 8.6);
+camera.position.copy(CAM0);
+camera.lookAt(0, 0, 0);
+
+const rig = new THREE.Group();   // Neigung + Parallax wirken auf rig, nicht Kamera
+scene.add(rig);
+const KIPP = { x: 0, y: 0, z: 0 };   // Kippen (voice.html, Handy): Gegenrotation von der Haupt-Seite, im WebGL statt CSS (kein Rechteck)
+
+// ── Spektrum-Textur (Music Mode): 64 log-Bänder, Bass unten → Höhen oben ──
+const SPEC_N = 64;
+const specData = new Uint8Array(SPEC_N);
+const specTex = new THREE.DataTexture(specData, SPEC_N, 1, THREE.RedFormat, THREE.UnsignedByteType);
+specTex.magFilter = specTex.minFilter = THREE.LinearFilter;
+specTex.needsUpdate = true;
+
+// ── Shared uniforms ────────────────────────────────────────────────────────
+const U = {
+  uTime:     { value: 0 },
+  uLevel:    { value: 0 },
+  uBass:     { value: 0 },
+  uHigh:     { value: 0 },
+  uSpeak:    { value: 0 },        // 0 idle → 1 aktiv (Farbe/Energie)
+  uWork:     { value: 0 },
+  uColT:     { value: 0 },
+  uEmoCol:   { value: new THREE.Color(1, 1, 1) },   // vh.visual: Emotionsfarbe (Helligkeit bleibt die des Partikels)
+  uEmoK:     { value: 0 },        // Stärke der Tönung 0 … ~0,4
+  uRigRot:   { value: 0 },        // Ringdrehung (rig.rotation.z): Formen drehen dagegen, bleiben aufrecht
+  uShapeK:   { value: 0 },        // vh.visual: Form-Stärke 0 (Ring) … 1 (Form)        // Farb-Zeit der Muster: im Zen doppelt so schnell wie die Bewegung (Produktentscheidung 17.10.)        // 0 normal → 1 Fokus/Arbeitsmodus (Sterne funkeln kaum)
+  uRMajor:   { value: P.rMajor },
+  uRMinor:   { value: P.rMinor },
+  uSize:     { value: P.size },
+  uNoiseAmp: { value: P.noiseAmp },
+  uNoiseFreq:{ value: P.noiseFreq },
+  uAudioPush:{ value: P.audioPush },
+  uMusicPush:{ value: P.musicPush },
+  uFocus:    { value: P.focus },
+  uDof:      { value: P.dof },
+  uRim:      { value: P.rim },
+  uLight:    { value: P.light },
+  uDepthFade:{ value: P.depthFade },
+  uExposure: { value: P.exposure },
+  uPR:       { value: P.dpr },
+  uLightDir: { value: new THREE.Vector3(-0.45, 0.65, 0.6).normalize() },
+  uCalm:     { value: P.calm },
+  // integrierte Phasen (CPU) → Regler ändern Tempo ohne Sprung
+  uFlowPh:   { value: 0 },
+  uSpreadPh: { value: 0 },        // Tempo-Streuung je Korn (bei Mustern eingefroren → starr wie Planet)
+  uTwistPh:  { value: 0 },        // gleichmäßiger Twist: läuft immer (Muster rollen starr um die Tube)
+  uTwistVarPh:{ value: 0 },       // Twist-Streuung je Korn: friert bei Mustern ein (sonst verschmiert Fell)
+  uPal:      { value: [0,1,2].map(() => new THREE.Color()) },
+  uAccent:   { value: new THREE.Color() },
+  uLutMix:   { value: 0 },        // 0 Verlauf (Shader) · 1 Live-Muster (pro Korn)
+  uMix:      { value: 1 },        // Crossfade aColA → aColB
+  uLutGain:  { value: P.lutGain },
+  uHue:      { value: P.hue },
+  uHaloVis:  { value: 1 },
+  uMusic:    { value: 0 },
+  uBeat:     { value: 0 },
+  uSpec:     { value: specTex },
+  uFreqColor:{ value: P.freqColor },
+  uBandGain: { value: P.bandGain },
+  uPunch:    { value: 0 },        // A: Kick-Hüllkurve × Stärke
+  uPat:      { value: 0 },        // prozedurales Muster 1…8
+  uHelixPh:  { value: 0 },        // helix/neon: integrierte Phase
+  uSatPh:    { value: 0 },
+  uPupil:    { value: 0 },
+  uRainbow:  { value: 0 },        // life: Regenbogen-Durchlauf 0…1
+  uRbPh:     { value: 0 },        // integrierte Regenbogen-Phase (Turns)        // eye: Pupillen-Versatz der Innenkante (Welt)        // integrierte Satelliten-Phase
+  uSatInc:   { value: P.satInc },
+  uSatEject: { value: P.satEject },
+  uSatKick:  { value: 0 },   // Musik: Stoß des jüngsten Kicks (FX.satK), Richtung je Satellit aus uSatN
+  uSatKick0: { value: 0 },   // Musik: ausklingender Stoß des vorigen Kicks (Richtung aus uSatN - 1)
+  uSatKick00: { value: 0 },  // Musik: Stoß des vorvorigen Kicks (uSatN - 2)
+  uSatN:     { value: 0 },   // Kick-Zähler (mod 64): neue Zufallsrichtung je Kick
+  uSatK:     { value: 1 },        // Satelliten-Bahn/-Größe: < 1, wenn der Zoom sie aus dem Bild schieben würde
+  uPatMix:   { value: 0 },
+  uEq:       { value: 0 },        // C: 0 Inseln … 1 Rund-EQ
+  uWaves:    { value: new THREE.Vector4(-99, -99, -99, -99) },   // D: Startzeiten der letzten 4 Wellen
+  uWaveAmp:  { value: new THREE.Vector4(0, 0, 0, 0) },
+};
+
+// ── Particle-Geometrie: nur statische Seeds, Bewegung komplett im Shader ───
+let points, geo, aColA, aColB, drawN = 0, lumS = 1;
+// Sonnenstand (Produktentscheidung 17.10.): eingestellte Werte = Tag (Faktor 1), Nacht −10 %, Dämmerung (Sonne −6°…+6°) fließend.
+// Ort grob aus der Zeitzone des Geräts, keine Daten verlassen den Browser. Nur im Embed (voicehook.ai).
+let sunK = 1, sunNext = 0;
+function sunFactor(d = new Date()) {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  const lat = /^Australia|^Pacific\/Auckland/.test(tz) ? -33 : /^America/.test(tz) ? 40 : /^Asia/.test(tz) ? 30 : /^Africa/.test(tz) ? 5 : 50;
+  const day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+  const decl = -23.44 * Math.cos(2 * Math.PI * (day + 10) / 365) * Math.PI / 180;
+  const dst = (new Date(d.getFullYear(), 0, 1).getTimezoneOffset() - d.getTimezoneOffset()) / 60;   // Sommerzeit raus → Sonnenzeit ≈ Uhrzeit
+  const ha = (d.getHours() + d.getMinutes() / 60 - dst - 12) * 15 * Math.PI / 180, la = lat * Math.PI / 180;
+  const el = Math.asin(Math.sin(la) * Math.sin(decl) + Math.cos(la) * Math.cos(decl) * Math.cos(ha));
+  return 0.9 + 0.1 * Math.max(0, Math.min(1, (el * 180 / Math.PI + 6) / 12));
+}
+function buildParticles() {
+  if (points) { rig.remove(points); points.geometry.dispose(); }
+  const n = P.count;
+  const a = new Float32Array(n * 4);   // theta, phi, tubeRadNorm, seed
+  const b = new Float32Array(n);       // halo-flag
+  for (let i = 0; i < n; i++) {
+    const halo = Math.random() < P.haloShare;
+    a[i*4]   = Math.random() * Math.PI * 2;
+    a[i*4+1] = halo ? (Math.random() - 0.5) * Math.PI : Math.random() * Math.PI * 2;
+    // leicht Richtung Oberfläche gebiast
+    a[i*4+2] = halo ? 1.12 + Math.random() * 0.35 : Math.pow(Math.random(), 0.38);
+    a[i*4+3] = Math.random();
+    b[i]     = halo ? 1 : 0;
+  }
+  geo = new THREE.BufferGeometry();
+  geo.setAttribute('aP',    new THREE.BufferAttribute(a, 4));
+  geo.setAttribute('aHalo', new THREE.BufferAttribute(b, 1));
+  aColA = new THREE.BufferAttribute(new Float32Array(n * 3), 3);
+  aColB = new THREE.BufferAttribute(new Float32Array(n * 3), 3);
+  geo.setAttribute('aFreq', new THREE.BufferAttribute(new Float32Array(n), 1));
+  geo.setAttribute('aShape', new THREE.BufferAttribute(new Float32Array(n * 4), 4));
+  geo.setAttribute('aColA', aColA);
+  geo.setAttribute('aColB', aColB);
+  // position wird nicht genutzt, three braucht aber ein Attribut für drawRange
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 6);
+  points = new THREE.Points(geo, ringMat);
+  drawN = Math.min(n, tierN()); geo.setDrawRange(0, drawN);
+  if (typeof buildFreq === 'function' && U.uFlowPh) queueMicrotask(buildFreq);
+  points.frustumCulled = false;
+  rig.add(points);
+}
+
+// Nordlicht-Farbverlauf (Ring + Glow): k 0 Fuß grün → türkis → violett → 1.3 Spitzen rosa
+const AURORA_PAL = /* glsl */`
+    vec3 auroraPal(float k, vec3 green, vec3 violet, vec3 pink){
+      vec3 teal = mix(green, vec3(0.12, 0.85, 0.95), 0.7);
+      k = clamp(k, 0.0, 1.3);
+      vec3 c = mix(green, teal, smoothstep(0.0, 0.45, k));
+      c = mix(c, violet, smoothstep(0.4, 0.95, k));
+      return mix(c, pink, smoothstep(0.95, 1.3, k) * 0.7);
+    }`;
+
+const ringMat = new THREE.ShaderMaterial({
+  uniforms: U,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  vertexShader: /* glsl */`
+    attribute vec4 aP;
+    attribute float aHalo;
+    attribute vec3 aColA, aColB;
+    attribute vec4 aShape;               // vh.visual: Zielpunkt der Form (xyz, Ringraum), w = 1 gewählt
+    attribute float aFreq;               // feste Frequenz-Position 0 (30 Hz) … 1 (12 kHz), log
+    uniform float uTime, uLevel, uBass, uHigh, uSpeak, uWork, uColT, uEmoK, uShapeK, uRigRot;
+    uniform vec3  uEmoCol;
+    uniform float uRMajor, uRMinor, uSize, uNoiseAmp, uNoiseFreq, uAudioPush, uMusicPush;
+    uniform float uFocus, uDof, uRim, uLight, uDepthFade, uPR, uCalm;
+    uniform float uFlowPh, uSpreadPh, uTwistPh, uTwistVarPh;
+    uniform float uLutMix, uMix, uLutGain, uHue, uHaloVis, uMusic, uBeat, uFreqColor, uBandGain;
+    uniform float uHelixPh;
+    uniform float uPunch, uEq, uPat, uPatMix, uSatPh, uSatInc, uSatEject, uSatKick, uSatKick0, uSatKick00, uSatN, uSatK, uPupil, uRainbow, uRbPh;
+    uniform vec4  uWaves, uWaveAmp;
+    uniform vec3  uPal[3];
+    uniform vec3  uAccent, uLightDir;
+    uniform sampler2D uSpec;
+    varying vec3  vCol;
+    varying float vAlpha, vBokeh;
+    const float TAU = 6.2831853;
+
+    // billiges 3D-Value-Noise (keine Texturen)
+    float h(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7))) * 43758.5453); }
+    float vnoise(vec3 p){
+      vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+      return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x), mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x), f.y),
+                 mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x), mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x), f.y), f.z);
+    }
+    // 2D-Voronoi: Abstand zur Zellkante (F2 − F1)
+    float vEdge(vec2 x){
+      vec2 i = floor(x), f = fract(x); float d1 = 8.0, d2 = 8.0;
+      for (int y = -1; y <= 1; y++) for (int xx = -1; xx <= 1; xx++) {
+        vec2 g = vec2(float(xx), float(y));
+        vec2 o = vec2(h(vec3(i + g, 1.0)), h(vec3(i + g, 7.0)));
+        float d = length(g + o - f);
+        if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
+      }
+      return d2 - d1;
+    }
+    ${AURORA_PAL}
+    // Prozedurale Muster → rgb = Farbe, a = Helligkeitsmaske
+    vec4 procPat(float id, float th, float ph, float z, float seed, float t, float fres, float lam, float d01){
+      vec3 c0 = uPal[0], c1 = uPal[1], c2 = uPal[2];
+      float up = 0.5 + 0.5 * sin(ph);                       // Ober-/Unterseite der Tube
+      if (id < 1.5) {          // aurora: wehende Vorhänge, Farbe wandert langsam grün → türkis → violett
+        vec2 cs = vec2(cos(th), sin(th));                   // nahtlos um den Ring (kein Sprung bei θ = 0)
+        float w = vnoise(vec3(cs * 2.5, t * 0.12));
+        float cur = pow(0.5 + 0.5 * sin(th * 9.0 + w * 7.0 + t * 0.35), 3.0);
+        float hgt = smoothstep(0.15, 0.95, up);
+        float drift = 0.5 + 0.5 * sin(t * 0.05 + th + w * 2.0);
+        vec3 col = auroraPal(smoothstep(0.3, 1.0, up + w * 0.3) * 0.8 + drift * 0.55, c1, c2, uAccent);
+        return vec4(mix(c0, col, cur * hgt), 0.25 + cur * hgt * (1.3 + uHigh * 1.8));
+      } else if (id < 2.5) {   // lava: Kruste + glühende Risse
+        float e = vEdge(vec2(th * 2.6, d01 * 3.2 + ph * 0.25) + vec2(0.0, t * 0.03));
+        float crack = 1.0 - smoothstep(0.0, 0.09, e);
+        vec3 col = mix(c0, mix(c1, c2, crack * crack), crack);
+        return vec4(col, 0.035 + crack * (2.2 + uBass * 2.5 + uPunch * 3.0));
+      } else if (id < 3.5) {   // galaxy: Spiralarme, Staubbahnen, Sterne
+        float arm = pow(0.5 + 0.5 * cos(th * 3.0 - d01 * 9.0 + t * 0.08), 3.0);
+        float dust = smoothstep(0.55, 0.75, vnoise(vec3(th * 6.0, ph * 2.0, t * 0.05)));
+        float star = step(0.985, fract(seed * 53.1)) * (0.6 + uBeat * 2.0 + 0.4 * sin(t * 3.0 + seed * 40.0)) * (1.0 - uWork * 0.75);
+        vec3 col = mix(c1, c2, smoothstep(0.6, 1.0, arm + (1.0 - z) * 0.4));
+        return vec4(mix(c0, col, arm) + vec3(star), 0.15 + arm * 1.3 * (1.0 - dust * 0.8) + star);
+      } else if (id < 4.5) {   // helix: Streifen winden sich um die Tube
+        float st = smoothstep(0.35, 0.65, 0.5 + 0.5 * sin(ph * 2.0 + th * 8.0 - uHelixPh));   // Phase integriert (CPU): kein Springen, Tempo folgt Stimme/Musik
+        return vec4(mix(c1, c2, st), 0.35 + 0.9 * abs(st - 0.5) * 2.0 + uPunch * 0.6);
+      } else if (id < 5.5) {   // holo: Farbe nach Blickwinkel (Ölfilm)
+        float k = fres * 1.6 + lam * 0.6 + th * 0.15 + t * 0.04 + uPunch * 0.35;
+        vec3 irid = 0.5 + 0.5 * cos(6.2831 * (k + vec3(0.0, 0.33, 0.67)));
+        return vec4(mix(mix(c1, c2, fres), irid, 0.65), 0.5 + fres * 1.4);
+      } else if (id < 6.5) {   // marble: verwirbelte Schlieren
+        vec3 q = vec3(cos(th), sin(th), ph * 0.4) * 1.6;
+        vec2 wv = vec2(vnoise(q + vec3(0.0, 0.0, t * 0.05)), vnoise(q + vec3(5.2, 1.3, t * 0.04)));
+        float f = vnoise(q * 1.7 + vec3(wv * (2.5 + uBass * 2.0), 0.0));
+        float vein = 1.0 - smoothstep(0.0, 0.22, abs(sin(f * 9.0)));
+        return vec4(mix(mix(c0, c1, smoothstep(0.3, 0.8, f)), c2, vein), 0.12 + smoothstep(0.35, 0.8, f) * 0.9 + vein * 1.6);
+      } else if (id < 7.5) {   // neon grid: nur Gitterlinien leuchten
+        float gx = abs(fract(th * 24.0 / TAU) - 0.5), gy = abs(fract(ph * 10.0 / TAU) - 0.5);
+        float line = max(smoothstep(0.07, 0.0, gx), smoothstep(0.07, 0.0, gy));
+        float run = exp(-pow(fract(th / TAU - uHelixPh * 0.02) - 0.5, 2.0) * 90.0) * (0.5 + uBeat * 2.0);   // Lauflicht ruhig (war t × 0,15, hektisch)
+        return vec4(mix(c1, c2, run), 0.03 + line * (1.6 + run * 2.0));
+      }
+      if (id > 10.5) {         // eigene Muster 11–15 (Produktentscheidung 17.10.): 42, claude, codex, hermes, pi
+        float r = clamp(d01, 0.0, 1.0), a = th / TAU;
+        vec3 b0 = mix(c0, c1, 0.5);   // Grundkörper sichtbar (c0 ist fast schwarz)
+        float pulse = 1.0 + uBeat * 1.4 + uPunch * 1.2 + uLevel * (1.0 - uMusic) * 1.2;
+        if (id > 14.5) {       // pi: Spirale aus "Ziffern" (Punkte, Helligkeit je Ziffer)
+          float u = a * 2.0 + r * 3.0 - uHelixPh * 0.02;
+          float band = smoothstep(0.16, 0.0, abs(fract(u) - 0.5));
+          float v = (r * 3.0 + a * 2.0) * 26.0;
+          float dig = floor(fract(sin(floor(v) * 3.14159) * 43758.5) * 10.0) / 9.0;
+          float dt = smoothstep(0.5, 0.1, abs(fract(v) - 0.5));
+          float m = band * dt * (0.45 + dig);
+          return vec4(mix(b0, mix(c1, c2, dig), clamp(m, 0.0, 1.0)), (0.3 + m * 3.4) * pulse);
+        }
+        if (id > 13.5) {       // hermes: zwei Flügel links/rechts, Federn mit Kielen, Flügelschlag im Takt
+          float wing = smoothstep(0.1, 0.8, abs(cos(th)));
+          float fe = abs(fract(r * 7.0 + abs(sin(th)) * 3.0 - uHelixPh * 0.01) - 0.5);
+          float feather = smoothstep(0.2, 0.0, fe);
+          float barb = 0.7 + 0.3 * sin(th * 90.0 + r * 24.0);
+          float flap = 0.75 + 0.35 * sin(uHelixPh * 0.05) + uBeat * 0.6;
+          float m = wing * feather * barb * flap;
+          return vec4(mix(b0, mix(c1, c2, r), clamp(m, 0.0, 1.0)), (0.32 + m * 3.4) * pulse);
+        }
+        if (id > 12.5) {       // codex: Code-Regen in Spalten, heller Kopf, flackernde Zeichen, Scanlines
+          float ci = floor(a * 64.0), h = fract(sin(ci * 91.7) * 43758.5);
+          float head = fract(uHelixPh * (0.03 + h * 0.06) + h);
+          float dy = fract(head - r);
+          float colW = smoothstep(0.5, 0.15, abs(fract(a * 64.0) - 0.5)) * step(0.15, h);
+          float glyph = step(0.25, fract(sin(floor(r * 40.0) * 17.0 + ci * 3.1 + floor(t * 6.0 * (0.5 + h))) * 43758.5));
+          float scan = 0.7 + 0.3 * sin(r * 150.0);
+          float trail = exp(-dy * 3.0) * colW * glyph * scan, hd = exp(-dy * 40.0) * colW;
+          return vec4(mix(b0, mix(c2, c1, hd), clamp(trail + hd, 0.0, 1.0)), (0.3 + trail * 2.9 + hd * 3.8) * pulse);
+        }
+        if (id > 11.5) {       // claude: Funken-Stern, 12 Strahlen unterschiedlicher Länge, Kern
+          float n = 12.0, q = a * n + uHelixPh * 0.004;
+          float h = fract(sin(floor(q + 0.5) * 78.233) * 43758.5);
+          float ang = abs(fract(q + 0.5) - 0.5);
+          float len = 0.5 + 0.4 * h + uBeat * 0.12 + uPunch * 0.1;
+          float ray = smoothstep(0.18, 0.0, ang * (1.0 + r * 2.0)) * smoothstep(len, len - 0.3, r);
+          float core = exp(-pow(r / 0.12, 2.0));
+          float m = max(ray, core);
+          return vec4(mix(b0, mix(c1, c2, core), m), (0.3 + ray * 2.9 + core * 2.4) * pulse);
+        }
+        // 42: Warp-Tunnel — Lichtstreifen rasen radial nach außen, Tempo zieht im Takt an
+        float lane = floor(a * 72.0), h = fract(sin(lane * 12.9898) * 43758.5);
+        float sp = fract(r * 1.4 - uHelixPh * (0.05 + h * 0.07) - h);
+        float streak = smoothstep(0.0, 0.04, sp) * smoothstep(0.5, 0.04, sp) * step(0.3, h);
+        float lw = exp(-pow((fract(a * 72.0) - 0.5) / 0.25, 2.0));
+        float m = streak * lw;
+        return vec4(mix(b0, mix(c1, c2, h), m), (0.32 + m * 3.8) * pulse);
+      }
+      if (id > 9.5) {          // jarvis: Arc Reactor — Kern, segmentierte Ringe (gegenläufig), Skalenstriche, Puls im Takt
+        float r = clamp(d01, 0.0, 1.0), a = th / TAU;
+        float core = exp(-pow((r - 0.04) / 0.07, 2.0));
+        float b1 = exp(-pow((r - 0.28) / 0.065, 2.0)) * step(fract(a * 12.0 + uHelixPh * 0.03), 0.78);
+        float b2 = exp(-pow((r - 0.52) / 0.06, 2.0)) * step(fract(a * 24.0 - uHelixPh * 0.02), 0.7);
+        float b3 = exp(-pow((r - 0.74) / 0.055, 2.0)) * step(fract(a * 6.0 + uHelixPh * 0.012), 0.85);
+        float ticks = exp(-pow((r - 0.92) / 0.025, 2.0)) * step(fract(a * 72.0), 0.18);
+        float ring = max(max(b1, b2), max(b3, ticks));
+        float pulse = 1.0 + uBeat * 1.4 + uPunch * 1.2 + uLevel * (1.0 - uMusic) * 1.2;   // Musik: Beat, Sprache: Stimme
+        vec3 col = mix(c0, mix(c1, c2, core), max(ring, core));
+        return vec4(col, (0.012 + ring * 3.2 + core * 2.8) * pulse);
+      }
+      if (id > 8.5) {          // eye: Iris mit Fasern, Kragen, Krypten, Limbus, Lichtreflex
+        float r = clamp(d01, 0.0, 1.0);
+        float fib = vnoise(vec3(th * 70.0, r * 3.0, 1.0)) * 0.6 + vnoise(vec3(th * 160.0, r * 6.0, 4.0)) * 0.4;
+        float crypt = smoothstep(0.62, 0.8, vnoise(vec3(th * 9.0, r * 5.0, 9.0))) * smoothstep(0.25, 0.45, r) * smoothstep(0.85, 0.6, r);
+        float coll = exp(-pow((r - 0.24) / 0.07, 2.0));                     // Kragen um die Pupille
+        float limb = smoothstep(0.78, 1.0, r);                              // dunkler Limbusring
+        vec3 col = mix(c2, c1, smoothstep(0.18, 0.55, r));                  // innen Gold → außen Blau
+        col = mix(col, c2 * 1.2, coll * 0.8);
+        float fs = smoothstep(0.35, 0.75, fib);                             // Fasern kontrastreich
+        col *= 0.3 + fs * 1.3;
+        col = mix(col, c0, max(crypt * 0.75, limb * 0.85));
+        float glint = exp(-pow(fract((th - 2.3) / TAU + 0.5) - 0.5, 2.0) * 3500.0 - pow(r - 0.45, 2.0) * 260.0);
+        float m = (0.12 + fs * 1.2 + coll * 0.8) * (1.0 - limb * 0.7) * (1.0 - crypt * 0.6) * (1.0 + uBass * uMusic * 0.4);
+        return vec4(col + vec3(glint * 1.5), m + glint * 2.5);
+      }
+      // saturn bands: Ringe quer durch die Tube, jedes Band hört auf eine Frequenz
+      float bi = floor(clamp(d01, 0.0, 0.999) * 9.0);
+      float fb = texture2D(uSpec, vec2(0.02 + bi / 9.0 * 0.9, 0.5)).r;
+      float gap = smoothstep(0.32, 0.18, abs(fract(d01 * 9.0) - 0.5));
+      vec3 col = mix(c1, c2, mod(bi, 2.0));
+      return vec4(mix(c0, col, gap), 0.03 + gap * (0.6 + fb * 2.4 * uMusic + (1.0 - uMusic) * 0.6));
+    }
+    vec3 hueRot(vec3 c, float a){
+      const vec3 k = vec3(0.57735);
+      float ca = cos(a);
+      return c * ca + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - ca);
+    }
+
+    void main(){
+      float seed = aP.w;
+      float t = uTime;
+      float k = 1.0 - uCalm * 0.85;   // calm skaliert Amplituden
+      float theta = aP.x + uFlowPh + uSpreadPh * (seed - 0.5);
+      float phi   = aP.y + uTwistPh + uTwistVarPh * (seed - 0.5);
+      if (aHalo > 0.5) phi = aP.y + sin(t * 0.2 + seed * 6.28) * 0.08 * k;
+
+      // Noise-Feld auf Torus-Koordinaten → weiche, wandernde Ausbuchtungen
+      vec3 np = vec3(cos(theta), sin(theta), phi * 0.35) * uNoiseFreq + vec3(0.0, 0.0, t * 0.06);
+      float n = vnoise(np) * 2.0 - 1.0;
+      float n2 = vnoise(np * 2.7 + 11.0) * 2.0 - 1.0;
+
+      // Spektral-Inseln: jedes Korn hört auf sein Band (log 30 Hz … 12 kHz, gleichverteilt)
+      float fq = aHalo > 0.5 ? fract(seed * 7.3) : aFreq;
+      // C: Rund-EQ — Winkel am Ring bestimmt das Band (unten Bass, oben Höhen, links/rechts gespiegelt)
+      fq = mix(fq, 0.5 + 0.5 * sin(theta), uEq);
+      float band = texture2D(uSpec, vec2(0.008 + fq * 0.984, 0.5)).r * uBandGain * mix(1.0, 0.45, uCalm);
+      float spec = band * mix(0.35, 1.0, uMusic);
+
+      // Audio: Bass pumpt Außenseite, Höhen geben feines Flirren
+      float lobes = sin(theta * 3.0 - t * 0.9) * 0.5 + sin(theta * 5.0 + t * 0.6) * 0.3;
+      float push = uAudioPush * k * (uBass * (0.6 + 0.4 * lobes) + uHigh * n2 * 0.3)
+                 + uMusicPush * k * (spec * (0.8 + 0.4 * n2) + uBeat * uMusic * 0.12);
+
+      float tr = uRMinor * aP.z * (1.0 + uNoiseAmp * k * n + push * max(0.0, cos(phi)));
+      tr *= 1.0 + uPunch * 0.14;                               // A: Ring atmet auf dem Kick
+      float rr = uRMajor + tr * cos(phi);
+      // D: Schockwellen — Front läuft von der Innen- zur Außenkante und darüber hinaus
+      float d01 = (rr - uRMajor + uRMinor) / (2.0 * uRMinor);
+      float wave = 0.0;
+      for (int i = 0; i < 4; i++) {
+        float age = t - uWaves[i];
+        float fr = d01 - age * 1.8;
+        wave += exp(-fr * fr * 40.0) * exp(-age * 2.2) * uWaveAmp[i] * step(0.0, age);
+      }
+      rr += wave * 0.28;
+      if (uPat > 8.5 && uPat < 9.5 && aHalo < 0.5) rr += uPupil * uPatMix * (1.0 - clamp(d01, 0.0, 1.0));   // eye: Pupille weitet/verengt sich
+      vec3 p = vec3(rr * cos(theta), rr * sin(theta), tr * sin(phi) * (1.0 + push * 0.3));
+      if (aHalo > 0.5) {
+        // Satelliten: eigene, leicht geneigte Umlaufbahnen (kreuzen sich in 3D), eigenes Tempo, Wippen,
+        // Bass/Kick schleudert kurz nach außen und federt zurück
+        if (uMusic > 0.0) {   // Musik: klassischer Chaos-Kick (Produktentscheidung 18.10.)
+          float spd  = 0.55 + fract(seed * 13.7) * 0.9;
+          // Musik (wie der klassische Ring, Produktentscheidung 18.10.): jeder Kick stößt jeden Satelliten in eine eigene
+          // Zufallsrichtung, gedämpft zurück ohne Nachschwingen; der vorige Stoß klingt in seiner Richtung aus
+          float k1 = uSatKick * uMusic, k0 = uSatKick0 * uMusic, k00 = uSatKick00 * uMusic, kk = k1 + k0 + k00;   // 0 in Normal/Zen
+          float ang  = aP.x + uSatPh * spd;
+          float inc  = (fract(seed * 29.3) - 0.5) * 0.75 * uSatInc;
+          float node = fract(seed * 41.1) * TAU;
+          float R    = (uRMajor + uRMinor * (1.1 + fract(seed * 7.7) * 0.55)) * uSatK;
+          float react = 0.5 + fract(seed * 3.3) * 0.7;
+          R *= 1.0 + (uPunch * 0.22 + uBass * uMusic * 0.06 + uBeat * uMusic * 0.05) * react * uSatEject;
+          if (kk > 0.001) R *= 1.0 + kk * react * uSatEject * 0.45;   // dazu deutlich nach außen (klassisch: bassFly; Produktentscheidung 19.10.: deutliche Ausschläge)
+          vec3 q = vec3(R * cos(ang), R * sin(ang), sin(t * 0.7 + seed * TAU) * 0.12);
+          vec3 ax = vec3(cos(node), sin(node), 0.0);                 // Bahnneigung: Rotation um Knotenachse
+          float ci = cos(inc), si = sin(inc);
+          p = q * ci + cross(ax, q) * si + ax * dot(ax, q) * (1.0 - ci);
+          if (kk > 0.001) {                                           // Chaos-Kick: Streuung je Satellit und Kick
+            vec3 d1 = fract(sin(vec3(127.1, 311.7, 74.7) * (seed * 91.7 + mod(uSatN, 64.0) * 1.618)) * 43758.5453) * 2.0 - 1.0;
+            vec3 d0 = fract(sin(vec3(127.1, 311.7, 74.7) * (seed * 91.7 + mod(uSatN - 1.0, 64.0) * 1.618)) * 43758.5453) * 2.0 - 1.0;
+            vec3 d00 = fract(sin(vec3(127.1, 311.7, 74.7) * (seed * 91.7 + mod(uSatN - 2.0, 64.0) * 1.618)) * 43758.5453) * 2.0 - 1.0;
+            p += (d1 * k1 + d0 * k0 + d00 * k00) * react * uSatEject * 0.9;
+          }
+          theta = ang;
+        } else {              // Normal/Zen: exakt der bisherige Code (bitgleich)
+          float spd  = 0.55 + fract(seed * 13.7) * 0.9;
+          float kk   = uSatKick * uMusic;                              // Musik: Kick-Feder (0 in Normal/Zen)
+          float ang  = aP.x + uSatPh * spd + (fract(seed * 91.7) - 0.5) * kk * 0.25;   // auf dem Beat leicht zerstreuen
+          float inc  = (fract(seed * 29.3) - 0.5) * 0.75 * uSatInc;
+          float node = fract(seed * 41.1) * TAU;
+          float R    = (uRMajor + uRMinor * (1.1 + fract(seed * 7.7) * 0.55)) * uSatK;
+          float react = 0.5 + fract(seed * 3.3) * 0.7;
+          R *= 1.0 + (uPunch * 0.22 + uBass * uMusic * 0.06 + uBeat * uMusic * 0.05) * react * uSatEject;
+          R *= 1.0 + kk * react * uSatEject * 0.4;                     // Kick wirft hinaus, Feder holt mit Überschwingen zurück
+          vec3 q = vec3(R * cos(ang), R * sin(ang), sin(t * 0.7 + seed * TAU) * 0.12 + (fract(seed * 57.3) - 0.5) * kk * 0.9);
+          vec3 ax = vec3(cos(node), sin(node), 0.0);                 // Bahnneigung: Rotation um Knotenachse
+          float ci = cos(inc), si = sin(inc);
+          p = q * ci + cross(ax, q) * si + ax * dot(ax, q) * (1.0 - ci);
+          theta = ang;
+        }
+      }
+
+      // Oberflächen-Normale des Torus (für Licht + Rim)
+      vec3 center = vec3(uRMajor * cos(theta), uRMajor * sin(theta), 0.0);
+      vec3 nrm = normalize(p - center + 1e-4);
+
+      float shp = uShapeK * aShape.w;   // vh.visual: gewählte Partikel zeichnen die Form
+      if (shp > 0.001) {
+        vec3 sw = vec3(sin(t * 1.3 + seed * 40.0), cos(t * 1.1 + seed * 31.0), sin(t * 0.9 + seed * 17.0)) * 0.035;
+        // Form steht immer aufrecht: gegen die langsame Ringdrehung (rig.rotation.z) zurückdrehen, sonst lag sie
+        // nach ~4,4 min um 90° gekippt (Produktentscheidung 19.10.: "es zeigt seitlich")
+        float cr = cos(uRigRot), sr = sin(uRigRot);
+        vec3 sp = vec3(cr * aShape.x + sr * aShape.y, -sr * aShape.x + cr * aShape.y, aShape.z);
+        p = mix(p, sp + sw, shp);
+      }
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      vec3 nView = normalize(normalMatrix * nrm);
+      vec3 vDir  = normalize(-mv.xyz);
+      float depth = -mv.z;
+
+      // Licht: Lambert + Fresnel-Rim → Volumen lesbar, Silhouette leuchtet
+      float lam  = max(0.0, dot(nView, normalize(uLightDir)));
+      float fres = pow(1.0 - abs(dot(nView, vDir)), 2.2);
+      float shell = smoothstep(0.55, 1.0, aP.z);          // nur Außenhaut bekommt vollen Rim
+      float bassGlow = band * smoothstep(0.25, 0.0, fq) * 0.6;    // wie Live: Extra-Glühen nur im Bass
+      float lit = (0.22 + uLight * lam + uRim * fres * shell) * (1.0 + band * 0.8 + bassGlow) * (1.0 + wave * 1.4);
+
+      // Farbe A: Verlauf Tiefe → Haupt → Highlight über Licht + wanderndes Band
+      float bnd = 0.5 + 0.5 * sin(theta * 2.0 + phi + t * 0.08 + n * 1.5);
+      // Position im Verlauf: Licht/Band (Volumen) gemischt mit Frequenz (Bass → Tiefe, Höhen → Highlight)
+      float gl = mix(lam * 0.6 + bnd * 0.4 + fres * 0.5, fq * 1.1 + fres * 0.3, uFreqColor);
+      float gh = mix(bnd * 0.7 + fres * 0.6, fq * 1.15 + band * 0.25, uFreqColor);
+      vec3 grad = mix(uPal[0], uPal[1], smoothstep(0.1, 0.9, gl));
+      grad = mix(grad, uPal[2], smoothstep(0.55, 1.0, gh) * 0.8);
+      grad = mix(grad, grad * 1.35 + 0.04, band * 0.5);        // aktive Insel: satter + heller
+      // Farbe B: Live-Muster je Korn (Planeten, Fell, Inseln), mit Crossfade
+      vec3 lut = mix(aColA, aColB, uMix) * uLutGain;
+      vec3 base = mix(grad, lut, uLutMix);
+      if (uPatMix > 0.001) {
+        vec4 pp = procPat(uPat, theta, phi, aP.z, seed, uColT, fres, lam, d01);
+        base = mix(base, pp.rgb, uPatMix);
+        lit = mix(lit, (0.35 + uRim * fres * shell * 0.6) * pp.a * (1.0 + band * 0.6), uPatMix);
+      }
+
+      if (aHalo > 0.5) { base = mix(base, uAccent, 0.85);   // Satelliten in Akzentfarbe (wie Live)
+        if (uMusic > 0.0) base = mix(base, vec3(1.0), uMusic * 0.35 * fract(seed * 5.1)) * (1.0 + (uSatKick + uSatKick0 * 0.5) * uMusic * 1.0); }   // Musik: helle Varianten je Satellit (klassisch: eigene Töne), Aufblitzen    // Satelliten in Akzentfarbe (wie Live), Musik: Aufblitzen auf dem Kick
+      float warm = clamp(uSpeak * 0.35 * bnd + push * 0.5, 0.0, 1.0) * (1.0 - uMusic * 0.6) * (1.0 - uFreqColor * 0.6);
+      base = mix(base, uAccent, warm * mix(0.55, 0.2, uLutMix));
+      // life: Ring + Satelliten laufen gemeinsam durch den Regenbogen (Helligkeit bleibt, Farbe wechselt)
+      if (uRainbow > 0.001) {
+        float L = dot(base, vec3(0.299, 0.587, 0.114));
+        vec3 rb = 0.5 + 0.5 * cos(TAU * (uRbPh + sin(theta) * 0.06 + vec3(0.0, 0.33, 0.67)));
+        base = mix(base, rb * L * 2.4, uRainbow);
+      }
+      // vh.visual Emotion: Farbton/Sättigung zur Emotion, Helligkeit (hellster Kanal) bleibt, Satelliten nicht
+      if (uEmoK > 0.002 && aHalo < 0.5) {
+        float ev = max(base.r, max(base.g, base.b));
+        base = mix(base, uEmoCol * ev, uEmoK);
+      }
+      base = max(hueRot(base, uHue * TAU), 0.0);
+      // Funkeln: seltene Körner glimmen sanft bei Höhen
+      float sp = fract(seed * 91.7 + floor(t * 0.7 + seed * 4.0) * 0.37);
+      float spark = step(0.992, sp) * (0.25 + uHigh * 1.2);
+      vCol = (base * lit + vec3(spark)) * (1.0 + shp * 1.2);   // Form deutlich heller als der Ring dahinter
+
+      // DOF: Abstand zur Fokusebene → größer + transparenter (Bokeh)
+      float coc = clamp(abs(depth - uFocus) * uDof * 0.6, 0.0, 2.5);
+      vBokeh = clamp(coc / 1.6, 0.0, 1.0);
+      float sz = uSize * (0.55 + seed * 0.7) * (aHalo > 0.5 ? 0.7 * (0.55 + 0.45 * uSatK) * (uMusic > 0.0 ? 1.0 + 0.6 * uMusic : 1.0) : 1.0);   // Musik: Satelliten etwas größer (klassisch deutlich sichtbar); ohne Musik exakt wie bisher
+      sz *= (1.0 + coc * 1.6);
+      gl_PointSize = sz * uPR / depth;
+
+      // Tiefenabfall (hinterer Ring dunkler) + Energieausgleich für große Bokeh-Sprites
+      float df = mix(1.0, smoothstep(12.0, 6.0, depth), uDepthFade);
+      vAlpha = df / (1.0 + coc * coc * 2.2) * (aHalo > 0.5 ? (uMusic > 0.0 ? mix(0.55, 1.0 * (0.75 + 0.25 * sin(t * 5.0 + seed * 40.0)), uMusic) * uHaloVis * (1.0 + (uSatKick + uSatKick0 * 0.5) * uMusic * 2.0) : 0.55 * uHaloVis) : 1.0);
+      vAlpha *= 1.0 - uShapeK * (1.0 - aShape.w) * 0.55;   // vh.visual: Rest des Rings tritt hinter die Form zurück
+      // Muster lesbar machen: Additiv summiert sonst Vorder- + Rückseite
+      if (aHalo < 0.5) {
+        float front = smoothstep(-0.15, 0.45, dot(nView, vDir)) * smoothstep(0.35, 0.9, aP.z);
+        vAlpha *= mix(1.0, mix(0.22, 1.0, front), uLutMix);
+      }
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: /* glsl */`
+    uniform float uExposure;
+    varying vec3  vCol;
+    varying float vAlpha, vBokeh;
+    void main(){
+      vec2 c = gl_PointCoord - 0.5;
+      float r = length(c) * 2.0;
+      if (r > 1.0) discard;
+      // scharf: weicher Gauß-Kern · unscharf: flache Scheibe mit hellem Rand (Bokeh)
+      float core  = exp(-r * r * 5.0);
+      float disc  = smoothstep(1.0, 0.82, r) * (0.55 + 0.45 * smoothstep(0.5, 0.95, r));
+      float a = mix(core, disc * 0.6, vBokeh) * vAlpha;
+      gl_FragColor = vec4(vCol * a * uExposure, 1.0);
+    }
+  `,
+});
+
+// ── Innerer Glow: ein einzelnes Quad statt Post-Bloom (quasi gratis) ──────
+const glowMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: U.uTime, uLevel: U.uLevel, uBass: U.uBass, uSpeak: U.uSpeak, uColB: { value: new THREE.Color() }, uColC: U.uAccent,
+              uGlow: { value: P.glow }, uR: U.uRMajor, uRm: U.uRMinor, uBeat: U.uBeat, uMusic: U.uMusic, uPunch: U.uPunch,
+              uHigh: U.uHigh, uPal: U.uPal, uAur: { value: 0 }, uAQ: { value: 3 }, uLvS: { value: 0 }, uBsS: { value: 0 } },
+  transparent: true, depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `
+    uniform float uTime, uLevel, uBass, uSpeak, uGlow, uR, uRm, uBeat, uMusic, uPunch, uHigh, uAur, uAQ, uLvS, uBsS;
+    uniform vec3 uColB, uColC, uPal[3]; varying vec2 vUv;
+    ${AURORA_PAL}
+    float hh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+    float vn(vec3 p){
+      vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+      return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x), mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x), f.y),
+                 mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x), mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x), f.y), f.z);
+    }
+    // Oktaven je Qualitätsstufe: low 2 · mid 3 · high 5
+    float fbm(vec3 p){
+      float oct = uAQ < 1.5 ? 2.0 : uAQ < 2.5 ? 3.0 : 5.0;
+      float s = 0.0, a = 0.5, n = 0.0;
+      for (int i = 0; i < 5; i++) {
+        if (float(i) >= oct) break;
+        s += a * vn(p); n += a;
+        p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5;
+      }
+      return s / n;
+    }
+    // Nordlicht: Vorhänge stehen auf der Ringlinie und strahlen nach außen, Falten biegen die Strahlen,
+    // Nebelfeld trägt Helligkeit und Farbe, alles langsam und ohne Audio-Sprünge (Zeitskalen 30 … 200 s)
+    vec3 aurora(vec2 pos, float d, float x, float w){
+      if (x < -w * 1.3) return vec3(0.0);                           // Ring-Innenraum: keine Noise-Kosten
+      float t = uTime;
+      vec2 u = pos / max(d, 1e-3);                                  // Richtung um den Ring (nahtlos)
+      vec3 q = vec3(pos * 0.32, t * 0.016);
+      if (uAQ > 1.5) q.xy += (vec2(fbm(q + vec3(0.0, 0.0, 5.0)), fbm(q + vec3(4.0, 1.0, 9.0))) - 0.5) * 1.6;   // Nebel wabert (Domain-Warp)
+      float fog = fbm(q);
+      float fold = fbm(vec3(u * 1.4, t * 0.018) + fog * 0.6) - 0.5;  // Falten: biegen Strahlen, Fuß bleibt
+      float xb = max(x, 0.0);
+      float H = w * (0.5 + fog * 0.6);                              // Vorhanghöhe atmet mit dem Nebel, eng am Ring
+      float prof = smoothstep(-w * 0.15, w * 0.1, x) * exp(-xb / H);   // beginnt auf der Ringlinie
+      // Strahlen: weich, nach außen gestreckt, ziehen gleichmäßig langsam hoch (Tempo fest: Phase = t · v)
+      float sp = t * 0.04;
+      float r = vn(vec3(u * 22.0 + fold * 2.5, xb * 0.25 - sp));
+      if (uAQ > 2.5) r = r * 0.75 + vn(vec3(u * 44.0 - fold * 3.0, xb * 0.35 - sp * 1.3)) * 0.25;
+      float rays = 0.65 + pow(r, 1.5) * 0.7;                        // sanfte Striemen im weichen Vorhang
+      float band = smoothstep(0.2, 0.8, fbm(vec3(u * 2.2, t * 0.022 + 3.0)) + fog * 0.35);   // Vorhänge kommen und gehen
+      float I = prof * rays * (0.3 + band) * (0.5 + fog);
+      float ang = atan(u.y, u.x);
+      float drift = 0.5 + 0.5 * sin(t * 0.045 + ang + fog * 2.0);    // ganze Vorhänge kippen nach türkis/violett
+      float hgt = clamp(xb / (H * 2.0), 0.0, 1.0);
+      vec3 col = auroraPal(hgt * 0.85 + drift * 0.5 * (0.6 + 0.4 * sin(t * 0.031)), uPal[1], uPal[2], uColC) * I;
+      if (uAQ > 2.5) {                                              // high: zweiter, höherer Vorhang in Violett
+        float f2 = fbm(vec3(u * 1.9 + 7.0, t * 0.014)) - 0.5;
+        float p2 = smoothstep(0.0, w * (0.4 + f2 * 0.5), xb) * exp(-xb / (H * 1.6));   // auch ab der Ringlinie, etwas höher
+        float r2 = 0.6 + pow(vn(vec3(u * 30.0 + f2 * 3.0, xb * 0.2 - sp * 0.8)), 1.5) * 0.7;
+        col += auroraPal(0.75 + hgt * 0.4 + drift * 0.3, uPal[1], uPal[2], uColC) * p2 * r2 * band * 0.6;
+      }
+      return col;
+    }
+    void main(){
+      const float HALF = 8.0;                          // Quad-Halbbreite in Welt-Einheiten
+      vec2 pos = (vUv - 0.5) * 2.0 * HALF;
+      float d = length(pos);                           // Abstand zur Ringmitte (Welt)
+      float x = d - uR;                                // Abstand zur Ringlinie
+      // Breite folgt der Tube; außen weiter als innen (Licht fällt nach außen ab, Loch bleibt dunkel)
+      float w = max(0.35, uRm) * (x > 0.0 ? 1.0 : 0.7);
+      float core = exp(-x * x / (w * w * 0.9));        // eng, hell
+      float wide = exp(-x * x / (w * w * 6.0)) * 0.45; // weit, weich
+      float hole = smoothstep(uR - uRm * 1.6, uR - uRm * 0.4, d);   // Ring-Innenraum frei halten
+      // Farbe: innen Hauptfarbe, außen Richtung Akzent
+      vec3 c = mix(uColB, mix(uColB, uColC, 0.45), smoothstep(-w, w * 2.5, x));
+      c = mix(c, uColC, uSpeak * 0.5 * (1.0 - uMusic));
+      float edge = smoothstep(1.0, 0.75, length(vUv - 0.5) * 2.0);   // weit draußen auslaufen, keine Kante
+      // Musik: Bass trägt, Kick-Punch blitzt, Beat pulsiert
+      float energy = 0.65 + uLevel * 0.6 + uMusic * (uBass * 0.45 + uBeat * 0.35) + uPunch * 0.9;
+      float k = (core * 0.16 + wide * 0.10) * hole * edge * uGlow * energy;
+      vec3 outc = uAur < 0.999 ? c * k * (1.0 - uAur) : vec3(0.0);
+      // Quad-Ecken (edge 0) kosten nichts
+      // Aurora: Helligkeit folgt dem geglätteten Pegel (weiches Wabern beim Sprechen, keine Beat-/Kick-Blitze)
+      float aEnergy = 0.8 + uLvS * 0.45 + uMusic * uBsS * 0.2;
+      if (uAur > 0.001 && edge > 0.0) outc += aurora(pos, d, x, w) * (0.22 * edge * uGlow * aEnergy * uAur);
+      // Dither gegen Banding im dunklen Verlauf
+      float dn = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+      gl_FragColor = vec4(outc + dn / 255.0, 1.0);
+    }`,
+});
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), glowMat);
+glow.position.z = -0.6;
+rig.add(glow);
+
+// ════════════════════════════════════════════════════════════════════════════
+// Live-Muster: Port von voicehook.ai vhBuildSpatialLUT (Fell, Planeten-Bänder,
+// Inseln). Läuft einmal pro Style-Wechsel auf der CPU, Ergebnis = Farbe je Korn.
+// Nicht portiert: Dichte-Ovale (bands.spots[].dens) und Ozean-Wellen (bands.wave).
+// ════════════════════════════════════════════════════════════════════════════
+const LP = window.VH_PALETTES || {};
+const TWO_PI = Math.PI * 2;
+function vhHash01(n) {
+  let x = (n | 0) ^ 0x9e3779b9;
+  x = Math.imul(x ^ (x >>> 16), 0x85ebca6b);
+  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35);
+  x ^= x >>> 16;
+  return (x >>> 0) / 4294967296;
+}
+function vhVNoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y);
+  const fx = x - xi, fy = y - yi;
+  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  const h = (a, b) => vhHash01(((a * 73856093) ^ (b * 19349663)) | 0);
+  const a = h(xi, yi), b = h(xi + 1, yi), c = h(xi, yi + 1), e = h(xi + 1, yi + 1);
+  return a + (b - a) * sx + (c - a) * sy + (a - b - c + e) * sx * sy;
+}
+function vhFbm(x, y) {
+  return (vhVNoise(x, y) * 0.57 + vhVNoise(x * 2.03 + 17.1, y * 2.03 - 9.2) * 0.29
+        + vhVNoise(x * 4.01 - 5.3, y * 4.01 + 3.9) * 0.14);
+}
+function vhRingCells(Q, gt, gr, jit) {
+  const R = P.rMajor, RH = 1.25;
+  const n = gt * gr;
+  const sx = new Float32Array(n), sy = new Float32Array(n);
+  for (let a = 0; a < gt; a++) for (let b = 0; b < gr; b++) {
+    const id = a * gr + b;
+    const ju = jit + vhHash01(id * 2 + 11) * (1 - 2 * jit) + (b % 2) * 0.5;
+    const jv = jit + vhHash01(id * 2 + 12) * (1 - 2 * jit);
+    const th = (a + ju) / gt * TWO_PI;
+    const rr = R - RH + (b + jv) / gr * 2 * RH;
+    sx[id] = rr * Math.cos(th); sy[id] = rr * Math.sin(th);
+  }
+  const out = { d1: 0, d2: 0, cell: 0, ang: 0 };
+  return {
+    cellSize: Math.sqrt((TWO_PI * R / gt) * (2 * RH / gr)),
+    nearest2(i) {
+      const px = Q.x[i], py = Q.y[i], r = Q.r[i];
+      const th = Q.th[i];
+      const ca = Math.floor(th / TWO_PI * gt);
+      const cb = Math.max(0, Math.min(gr - 1, Math.floor((r - (R - RH)) / (2 * RH) * gr)));
+      let b1 = Infinity, b2 = Infinity, bi = 0;
+      for (let da = -2; da <= 2; da++) for (let db = -1; db <= 1; db++) {
+        const bb = cb + db; if (bb < 0 || bb >= gr) continue;
+        const id = (((ca + da) % gt + gt) % gt) * gr + bb;
+        const dx = px - sx[id], dy = py - sy[id];
+        const dd = dx * dx + dy * dy;
+        if (dd < b1) { b2 = b1; b1 = dd; bi = id; } else if (dd < b2) { b2 = dd; }
+      }
+      out.d1 = Math.sqrt(b1); out.d2 = Math.sqrt(b2); out.cell = bi;
+      out.ang = Math.atan2(py - sy[bi], px - sx[bi]);
+      return out;
+    },
+  };
+}
+// Rang-Schwellen: exakte Flächenanteile wie Live
+function rankAt(nv, N) {
+  const srt = Float32Array.from(nv).sort();
+  return (fr) => srt[Math.max(0, Math.min(N - 1, Math.floor(fr * N)))];
+}
+
+function buildBuckets(pal, Q, N) {
+  const L = new Uint8Array(N);
+  const disc = pal.discrete, buckets = disc.hues.length;
+  const cl = P.cluster;
+  const d = Math.max(-0.5, Math.min(1.5, 1.5 - 2 * cl));   // vhClusterToPd
+  const R_MAJOR = P.rMajor, R_MINOR = P.rMinor;
+  const mode = pal.spatial;
+  if (!mode) {
+    // Inseln (Erde, Lagune, eigene Styles): Rausch-Flächen, Anteile exakt nach weights
+    const fr = (2.2 - cl * 1.7) * (disc.scale ?? 1);
+    const nv = new Float32Array(N);
+    for (let i = 0; i < N; i++) nv[i] = vhFbm(Q.x[i] * fr + 3.7, Q.y[i] * fr - 1.9) + (1 - cl) * 0.35 * (vhHash01(i * 31 + 7) - 0.5);
+    const at = rankAt(nv, N);
+    const w = disc.weights || disc.hues.map(() => 1 / buckets);
+    const sum = w.reduce((a, b) => a + b, 0);
+    let c = 0; const thr = w.map(x => at((c += x) / sum));
+    for (let i = 0; i < N; i++) { let b = 0; while (b < buckets - 1 && nv[i] > thr[b]) b++; L[i] = b; }
+  } else if (mode === 'stripes') {
+    const K = Math.round(28 + d * 20);
+    for (let i = 0; i < N; i++) {
+      const x = Q.x[i], y = Q.y[i], u = Q.u[i], th = Q.th[i];
+      const warp = 2.6 * vhFbm(x * 0.7, y * 0.7) + 0.9 * vhFbm(x * 1.9 + 5.3, y * 1.9 - 1.7);
+      const curve = 0.9 * u * u * Math.sin(th * 3 + 1.3) + 0.45 * u;
+      const ph = th * K + (warp + curve) * Math.PI;
+      const m = Math.max(0, Math.min(1, (vhFbm(x * 0.9 + 11.1, y * 0.9 - 3.7) - 0.48) * 4));
+      const v = (1 - m) * Math.sin(ph) - m * Math.cos(2 * ph);
+      const thr = 0.12 + (vhFbm(x * 1.4 + 7.7, y * 1.4 + 2.2) - 0.5) * 0.7;
+      L[i] = v > thr ? 1 : 0;
+    }
+  } else if (mode === 'voronoi') {
+    const f = vhRingCells(Q, Math.floor(22 + d * 12), 4, 0.2);
+    for (let i = 0; i < N; i++) {
+      const nn = f.nearest2(i);
+      let b = nn.d2 - nn.d1 < 0.10 ? 0 : (vhHash01(nn.cell * 7 + 3) < 0.5 ? 3 : 2);
+      L[i] = Math.min(b, buckets - 1);
+    }
+  } else if (mode === 'flowers') {
+    // garden: Blüten (5–7 Blätter, heller Kern, dunkle Kontur) zwischen Blattwerk
+    const f = vhRingCells(Q, Math.floor(16 + d * 8), 3, 0.22);
+    for (let i = 0; i < N; i++) {
+      const nn = f.nearest2(i), cell = nn.cell;
+      const leaf = vhFbm(Q.x[i] * 2.3 + 4.1, Q.y[i] * 2.3 - 2.7) > 0.5 ? 2 : 3;
+      let b = leaf;
+      if (vhHash01(cell * 19 + 4) < 0.72) {
+        const rho = f.cellSize * 0.44 * (0.75 + vhHash01(cell * 7 + 1) * 0.5);
+        const k = 5 + Math.floor(vhHash01(cell * 23 + 9) * 3);
+        const rot = vhHash01(cell * 11 + 6) * TWO_PI;
+        const petal = rho * (0.42 + 0.58 * Math.abs(Math.cos(k * (nn.ang + rot) / 2)));
+        if (nn.d1 < rho * 0.2) b = 1;
+        else if (nn.d1 < petal) b = 0;
+        else if (nn.d1 < petal * 1.12) b = 3;
+      }
+      L[i] = Math.min(b, buckets - 1);
+    }
+  } else if (mode === 'spots') {
+    const f = vhRingCells(Q, Math.floor(18 + d * 10), 3, 0.18);
+    const fs = vhRingCells(Q, Math.floor(48 + d * 24), 6, 0.30);
+    const rho0 = f.cellSize * 0.46;
+    for (let i = 0; i < N; i++) {
+      const nn = f.nearest2(i);
+      const cell = nn.cell, ang = nn.ang;
+      const rr = nn.d1 / (rho0 * (0.85 + vhHash01(cell * 3 + 3) * 0.3));
+      let b = 0;
+      if (rr < 1.0) {
+        if (rr < 0.40) b = 1;
+        else if (rr < 0.50) b = 2;
+        else {
+          const k = 3 + Math.floor(vhHash01(cell * 29 + 7) * 3);
+          const gap = Math.sin(ang * k + vhHash01(cell * 13 + 5) * 40);
+          if (gap > 0.70) b = 0;
+          else b = (rr > 0.58 && rr < 0.92) ? 4 : 3;
+        }
+      } else {
+        const sn = fs.nearest2(i);
+        if (vhHash01(sn.cell * 17 + 1) < 0.55) {
+          const sd = sn.d1 / (fs.cellSize * (0.16 + vhHash01(sn.cell * 5 + 2) * 0.10));
+          if (sd < 0.75) b = 4; else if (sd < 1.0) b = 3;
+        }
+      }
+      L[i] = Math.min(b, buckets - 1);
+    }
+  } else if (mode === 'tiger-stripes') {
+    const K = Math.round(24 + d * 16);
+    const UO = 1.15;
+    for (let i = 0; i < N; i++) {
+      const x = Q.x[i], y = Q.y[i], u = Q.u[i], th = Q.th[i];
+      const belly = u < -0.40 + (vhFbm(x * 1.2 + 3.1, y * 1.2 - 8.4) - 0.5) * 0.5;
+      const sc = th / TWO_PI * K + 0.55 * (vhFbm(x * 0.9 + 1.7, y * 0.9 + 4.2) - 0.5) + 0.18 * u * Math.sin(th * 2 + 0.7);
+      let b = belly ? 1 : 0;
+      for (let dk = -1; dk <= 1; dk++) {
+        const idx = Math.floor(sc + 0.5) + dk;
+        const id = ((idx % K) + K) % K;
+        const h1 = vhHash01(id * 4 + 101), h2 = vhHash01(id * 4 + 102);
+        const h3 = vhHash01(id * 4 + 103), h4 = vhHash01(id * 4 + 104);
+        const uEnd = UO - (0.7 + h1 * 1.4);
+        if (u < uEnd || u > UO) continue;
+        const t = (u - uEnd) / (UO - uEnd);
+        let w = 0.26 * (0.80 + h2 * 0.5) * (0.15 + 0.85 * Math.sqrt(t));
+        const f0 = sc - idx;
+        if (h3 < 0.30) { const ug = uEnd + (0.35 + h2 * 0.3) * (UO - uEnd); if (Math.abs(u - ug) < 0.07) continue; }
+        let dist;
+        if (h4 < 0.30) { w *= 0.55; dist = Math.min(Math.abs(f0 - w * 1.7), Math.abs(f0 + w * 1.7)); }
+        else dist = Math.abs(f0);
+        if (dist < w) { b = dist < w * 0.70 ? 3 : 2; break; }
+      }
+      L[i] = Math.min(b, buckets - 1);
+    }
+  } else if (mode === 'bands') {
+    const cfg = pal.bands || {};
+    const Ls = cfg.layers || [0], nL = Ls.length;
+    const wd = cfg.widths || Ls.map(() => 1);
+    const wSum = wd.reduce((x, y) => x + y, 0);
+    const edges = []; { let c = 0; for (const w of wd) edges.push((c += w) / wSum); }
+    const W = cfg.warp ?? 0.1, TF = cfg.turb ?? 1.3;
+    const UI = -1.15, UO = 1.15;
+    const chev = cfg.chevron, pts = cfg.patches || [], lines = cfg.lines || [], spots = cfg.spots || [], st = cfg.streaks;
+    const EDDY = cfg.eddy;
+    for (let i = 0; i < N; i++) {
+      const x = Q.x[i], y = Q.y[i], th = Q.th[i];
+      let uw = Q.u[i];
+      if (W > 0) uw += W * 2 * (vhFbm(x * TF + 2.1, y * TF - 5.2) - 0.5) + W * 0.5 * Math.sin(th * 9 + 3 * vhFbm(x * 0.8 + 4.4, y * 0.8));
+      if (EDDY) uw += EDDY.a * 2 * (vhFbm(x * EDDY.f + 7.7, y * EDDY.f - 1.3) - 0.5);
+      if (chev) uw += chev.a * (Math.abs(((th * chev.k / TWO_PI) % 1) - 0.5) * 2 - 0.5);
+      const t = Math.max(0, Math.min(0.9999, (uw - UI) / (UO - UI)));
+      let k = 0; while (k < nL - 1 && t >= edges[k]) k++;
+      L[i] = Ls[k];
+    }
+    const nv = new Float32Array(N);
+    for (const pc of pts) {
+      for (let i = 0; i < N; i++) nv[i] = vhFbm(Q.x[i] * pc.f + pc.off, Q.y[i] * pc.f - pc.off * 0.7)
+                                          + (pc.soft ? pc.soft * (vhHash01(i * 23 + pc.off * 97) - 0.5) : 0);
+      const at = rankAt(nv, N);
+      const top = (pc.top || []).map(([fr, bk]) => [at(1 - fr), bk]);
+      const low = (pc.low || []).map(([fr, bk]) => [at(fr), bk]);
+      for (let i = 0; i < N; i++) {
+        const v = nv[i];
+        let hit = -1;
+        for (const [th, bk] of top) { if (v >= th) { hit = bk; break; } }
+        if (hit < 0) for (const [th, bk] of low) { if (v <= th) { hit = bk; break; } }
+        if (hit >= 0 && !(pc.keep && pc.keep.includes(L[i]))) L[i] = hit;
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      const x = Q.x[i], y = Q.y[i], u = Q.u[i];
+      let b = L[i];
+      for (const ln of lines) {
+        const dl = Math.abs(vhFbm(x * ln.f + ln.off, y * ln.f - ln.off * 1.3) - 0.5);
+        if (dl < ln.w) { b = ln.b; break; }
+        if (ln.rim && dl < ln.w + ln.rim) { b = ln.rb; break; }
+      }
+      if (st) for (const us of st.us) {
+        if (Math.abs(u - us) < st.w && vhFbm(x * st.f + 9.1, y * st.f + 3.3) > st.thr) { b = st.b; break; }
+      }
+      for (const sp of spots) {
+        let dth = Q.th[i] - sp.th; dth -= TWO_PI * Math.round(dth / TWO_PI);
+        const ex = dth * R_MAJOR / R_MINOR / sp.w, ey = (u - sp.u) / sp.h;
+        let e = ex * ex + ey * ey;
+        if (sp.rough) e += sp.rough * 2 * (vhFbm(x * 2.2 + sp.th, y * 2.2 - sp.u) - 0.5);
+        if (e < 1) b = (sp.rim !== undefined && e > (sp.core ?? 0.55)) ? sp.rim : sp.b;
+      }
+      L[i] = Math.min(b, buckets - 1);
+    }
+  }
+  return L;
+}
+
+// Aktuelle Ringebenen-Position jedes Korns im mitrotierenden Rahmen (wie Live: Muster in xy)
+function ringPlane() {
+  const a = geo.attributes.aP.array, N = P.count;
+  const Q = { x: new Float32Array(N), y: new Float32Array(N), r: new Float32Array(N), th: new Float32Array(N), u: new Float32Array(N) };
+  const sp = U.uSpreadPh.value, tw = U.uTwistPh.value, twv = U.uTwistVarPh.value;
+  for (let i = 0; i < N; i++) {
+    const seed = a[i*4+3];
+    let th = (a[i*4] + sp * (seed - 0.5)) % TWO_PI; if (th < 0) th += TWO_PI;
+    const ph = a[i*4+1] + tw + twv * (seed - 0.5);
+    const r = P.rMajor + P.rMinor * a[i*4+2] * Math.cos(ph);
+    Q.th[i] = th; Q.r[i] = r; Q.u[i] = (r - P.rMajor) / P.rMinor;
+    Q.x[i] = r * Math.cos(th); Q.y[i] = r * Math.sin(th);
+  }
+  return Q;
+}
+
+// Frequenz-Position je Korn: Rausch-Inseln (Cluster) + fester Zufall, danach auf Rang
+// gleichverteilt → jedes der 64 Log-Bänder bekommt gleich viele Körner (Live: linear, 82 % tot).
+function buildFreq() {
+  const N = P.count, Q = ringPlane(), out = geo.attributes.aFreq;
+  const cl = P.cluster, fr = 1.1 * (1.25 - 0.5 * cl), pw = Math.min(1, cl * 1.7);
+  const v = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const nz = vhFbm(Q.x[i] * fr + 11.3, Q.y[i] * fr - 4.1);
+    v[i] = nz * pw + vhHash01(i * 7 + 99) * (1 - pw);
+  }
+  const idx = Array.from({ length: N }, (_, i) => i).sort((a, b) => v[a] - v[b]);
+  for (let r = 0; r < N; r++) out.array[idx[r]] = r / (N - 1);
+  out.needsUpdate = true;
+}
+
+const tmpC = new THREE.Color();
+const hsl = (h, s, l) => new THREE.Color().setHSL(((h % 1) + 1) % 1, s, l);
+function writeLutColors(pal, target) {
+  const N = P.count, Q = ringPlane(), L = buildBuckets(pal, Q, N);
+  const disc = pal.discrete, litMul = pal.litMul ?? 1, fur = pal.furSoftness || 0;
+  const cols = disc.hues.map((h, i) => hsl(h, disc.sats[i], disc.lits[i]).multiplyScalar(litMul));
+  // sprinkle: einzelne Körner unabhängig vom Muster einfärben (lagoon: Korallen-Pixel, Produktentscheidung 18.10.), p = Anteil
+  const spr = pal.sprinkle ? pal.sprinkle.map(sp => ({ p: sp.p, c: hsl(sp.h, sp.s, sp.l).multiplyScalar(litMul) })) : null;
+  const arr = target.array;
+  for (let i = 0; i < N; i++) {
+    let c = cols[L[i]];
+    if (spr) { const u = ((i * 2246822519) >>> 0) / 4294967295; let acc = 0; for (const sp of spr) { acc += sp.p; if (u < acc) { c = sp.c; break; } } }
+    const furJ = fur > 0 ? 1 + (((i * 2654435761) >>> 0) / 4294967295 - 0.5) * 0.10 * fur * 3 : 1;
+    arr[i*3] = c.r * furJ; arr[i*3+1] = c.g * furJ; arr[i*3+2] = c.b * furJ;
+  }
+  target.needsUpdate = true;
+}
+
+// ── Style-Katalog: Lab-Verläufe + Live-Paletten + Live-Styles ─────────────
+// Verlauf (mode 0): 3 Stops im Shader, Licht-abhängig. Live-Diskret → Muster je Korn.
+const css = (c) => '#' + c.getHexString(THREE.SRGBColorSpace);
+const satAccent = (p) => hsl(p.satH ?? 0.5, p.satS ?? 0.5, p.satL ?? 0.6);
+// Satellitenfarbe je Palette überschreiben (Produktentscheidung 17.10.): ice aus der Eis-Palette statt gelb, lagoon leicht magenta
+const SAT_ACCENT = { ice: '#a8dcff', lagoon: '#e889cf', fire: '#ff8a2a' };   // fire: orange statt gelb
+const GRAD = {
+  teal:   { stops: () => [P.colA, P.colB, '#a3eaf5'], accent: () => P.colC },
+  ice:    { stops: ['#1d4f86', '#7fb8e8', '#e8f8ff'] },
+  fire:   { stops: ['#5a1290', '#ff3018', '#ffd24a'] },
+  water:  { stops: ['#081a5c', '#1a4ec4', '#5fd8ea'] },
+  air:    { stops: ['#5b6670', '#c9d1d8', '#ffffff'] },
+  forest: { stops: ['#3a240e', '#2a5a2a', '#ffaf3a'] },
+};
+const PAL_ORDER = ['teal', 'ice', 'earth', 'fire', 'lagoon', 'water', 'air', 'forest', 'zebra', 'giraffe', 'leopard', 'tiger',
+                   'venus', 'mars', 'jupiter', 'saturn', 'neptune', 'pluto', 'flora', 'frost', 'ocean'];
+function chipCss(key, p) {
+  if (GRAD[key]) {
+    const s = typeof GRAD[key].stops === 'function' ? GRAD[key].stops() : GRAD[key].stops;
+    return `linear-gradient(120deg,${s.join(',')})`;
+  }
+  const d = p.discrete;
+  const idx = d.hues.map((_, i) => i).sort((a, b) => (d.weights?.[b] ?? 0) - (d.weights?.[a] ?? 0)).slice(0, 3);
+  return `linear-gradient(120deg,${idx.map(i => css(hsl(d.hues[i], d.sats[i], Math.max(0.15, d.lits[i])))).join(',')})`;
+}
+
+const STYLES = [];   // Reihenfolge für ← →
+const DEF = (window.VH_DEFAULT_STYLES && window.VH_DEFAULT_STYLES.items) || [];
+for (const it of DEF) if (it.name === 'garden' && it.palette) it.palette.spatial = 'flowers';   // garden: eigenes Blüten-Muster statt Giraffen-Zellen
+for (const it of DEF) STYLES.push({ id: 'style:' + it.name, name: it.name, kind: 'style', item: it, img: it.img });
+const replaced = new Set(DEF.map(it => it.replaces).filter(Boolean));
+for (const k of PAL_ORDER) if (GRAD[k] || LP[k]) STYLES.push({ id: k, name: k, kind: 'pal', key: k, hidden: replaced.has(k) });
+
+// Prozedurale Muster (Shader): eigene Form/Bewegung statt gefärbter Flecken. pat = Index im Shader.
+const PROC = [
+  { id: 'p:aurora', name: 'aurora', pat: 1, stops: ['#021a1a', '#19f5a0', '#a24bff'], accent: '#ff4fd8' },
+  { id: 'p:lava',   name: 'lava',   pat: 2, stops: ['#140402', '#ff4a0a', '#ffd23a'], accent: '#ff8a00' },
+  { id: 'p:galaxy', name: 'galaxy', pat: 3, stops: ['#05030f', '#6a4bff', '#ffe9c4'], accent: '#ff6ad5' },
+  { id: 'p:helix',  name: 'helix',  pat: 4, stops: ['#050510', '#ff2d75', '#2de2ff'], accent: '#ffffff' },
+  { id: 'p:holo',   name: 'holo',   pat: 5, stops: ['#0a0a12', '#9ad7ff', '#ffb3f0'], accent: '#ffffff' },
+  { id: 'p:marble', name: 'marble', pat: 6, stops: ['#0b0b10', '#d9d4ff', '#6b5cff'], accent: '#ffd1a8' },
+  { id: 'p:neon',   name: 'neon grid', pat: 7, stops: ['#000008', '#00f0ff', '#ff00e6'], accent: '#00f0ff' },
+  { id: 'p:saturn', name: 'saturn bands', pat: 8, stops: ['#140c05', '#e8c38a', '#fff1d6'], accent: '#c97b3a' },
+  { id: 'p:jarvis', name: 'jarvis', pat: 10, stops: ['#020812', '#29d8ff', '#d8fbff'], accent: '#29d8ff' },   // Arc Reactor (Iron Man)
+  { id: 'p:42',     name: '42',     pat: 11, stops: ['#03020a', '#ffb000', '#ff5a1f'], accent: '#ffd84a' },   // Per Anhalter: Warp in Gelb/Orange
+  { id: 'p:claude', name: 'claude', pat: 12, stops: ['#140b07', '#d97757', '#f0eee6'], accent: '#d97757' },   // Terrakotta + Creme
+  { id: 'p:codex',  name: 'codex',  pat: 13, stops: ['#000000', '#e8e8e8', '#6e6e6e'], accent: '#ffffff' },   // Terminal, monochrom
+  { id: 'p:hermes', name: 'hermes', pat: 14, stops: ['#0d0a02', '#e6b422', '#fff4c8'], accent: '#ffd700' },   // Götterbote: Gold
+  { id: 'p:pi',     name: 'pi',     pat: 15, stops: ['#04110b', '#3f8f62', '#f3eedc'], accent: '#7fd1a0' },   // Pi-Agent: Grün + Creme
+];
+for (const q of PROC) STYLES.push({ id: q.id, name: q.name, kind: 'proc', proc: q });
+
+function paletteObj(key) { return LP[key] || null; }
+
+const palTarget = { cols: [0,1,2].map(() => new THREE.Color()), accent: new THREE.Color(), glow: new THREE.Color() };
+const anim = { lut: 0, mix: 1, pat: 0, rb: 0, aur: 0 };
+let lutOn = false;
+function setPalette(key, palObj) {
+  const lp = palObj || paletteObj(key);
+  const g = GRAD[key];
+  if (g) {
+    const s = (typeof g.stops === 'function' ? g.stops() : g.stops).map(c => new THREE.Color(c));
+    s.forEach((c, i) => palTarget.cols[i].copy(c));
+    palTarget.accent.copy(g.accent ? new THREE.Color(g.accent()) : satAccent(lp || {}));
+    if (SAT_ACCENT[key]) palTarget.accent.set(SAT_ACCENT[key]);
+    palTarget.glow.copy(s[1]);
+    lutOn = false; anim.lut = 0;
+    return;
+  }
+  if (!lp || !lp.discrete) return;
+  // Crossfade: aktuelle Mischfarbe → A, neues Muster → B
+  if (U.uLutMix.value > 0.01) {
+    const a = aColA.array, b = aColB.array, m = U.uMix.value;
+    for (let i = 0; i < a.length; i++) a[i] = a[i] + (b[i] - a[i]) * m;
+    aColA.needsUpdate = true;
+    writeLutColors(lp, aColB);
+    U.uMix.value = 0; anim.mix = 1;
+  } else {
+    writeLutColors(lp, aColB);
+    aColA.array.set(aColB.array); aColA.needsUpdate = true;
+    U.uMix.value = 1; anim.mix = 1;
+  }
+  palTarget.accent.copy(satAccent(lp));
+  if (SAT_ACCENT[key]) palTarget.accent.set(SAT_ACCENT[key]);
+  const d = lp.discrete, top = d.weights ? d.weights.indexOf(Math.max(...d.weights)) : 0;
+  palTarget.glow.copy(hsl(d.hues[top], d.sats[top], Math.max(0.3, d.lits[top])));
+  lutOn = true; anim.lut = 1;
+}
+
+let curStyle = null, curPalKey = null, curPalObj = null;
+function applyStyle(id, opts = {}) {
+  const s = STYLES.find(x => x.id === id); if (!s) return;
+  curStyle = s; P.style = id;
+  // Flecken/Inseln (cluster) je Style festlegen: Live-Style mit eigenem Wert, sonst 1 (gruppiert, Inhabers cl 1).
+  // Vorher blieb der Wert des zuletzt besuchten Live-Styles hängen (fire 0 → zebra/giraffe grob), Produktentscheidung 17.10.
+  {
+    const cv = s.kind === 'style' && s.item.vals && s.item.vals.cluster !== undefined ? parseFloat(s.item.vals.cluster) : 1;
+    const clT = opts.keepVals ? P.cluster : cv;
+    if (clT !== P.cluster) { P.cluster = clT; buildFreq(); }
+  }
+  U.uHaloVis.value = 1;   // Satelliten-Sichtbarkeit je Style neu (Live-Styles setzen sat-amount, sonst blieb 0 hängen)
+  anim.pat = s.kind === 'proc' ? 1 : 0;
+  anim.rb = s.kind === 'style' && s.item.name === 'life' ? 1 : 0;
+  anim.aur = s.kind === 'proc' && s.proc.pat === 1 ? 1 : 0;
+  if (s.kind === 'proc') {
+    const q = s.proc;
+    curPalKey = null; curPalObj = null;
+    q.stops.forEach((c, i) => palTarget.cols[i].set(c));
+    palTarget.accent.set(q.accent); palTarget.glow.set(q.stops[1]);
+    lutOn = false; anim.lut = 0;
+    U.uPat.value = q.pat;
+  } else if (s.kind === 'pal') {
+    curPalKey = s.key; curPalObj = null;
+    setPalette(s.key);
+  } else {
+    const it = s.item, v = opts.keepVals ? {} : (it.vals || {});   // Preset-Laden: Preset-Werte gewinnen
+    curPalKey = it.pal || null; curPalObj = it.palette || null;
+    setPalette(it.pal || ('def-' + it.id), it.palette);
+    if (opts.keepVals) { buildFreq(); if (lutOn) setPalette(it.pal || ('def-' + it.id), it.palette); }
+    // Live-Reglerwerte übersetzen (Live-Größe 0.155 ≙ Lab 26, Live-Zoom 0.5 ≙ Lab 1)
+    if (v.size && !P.keepSize) { P.size = Math.max(5, Math.min(60, 26 * parseFloat(v.size) / 0.155)); U.uSize.value = P.size; }
+    if (v.brightness) { P.exposure = Math.max(0.3, Math.min(2.5, parseFloat(v.brightness))); U.uExposure.value = P.exposure; }
+    if (v['sat-amount'] !== undefined && !EMBED) U.uHaloVis.value = Math.min(2.5, parseFloat(v['sat-amount']) / 0.15);   // Embed: Satelliten nur per Regler (haloShare), Live-Wert 0 (watermelon) knipste sie sonst aus
+    if (v.cluster !== undefined && parseFloat(v.cluster) !== P.cluster) {
+      P.cluster = parseFloat(v.cluster);
+      buildFreq();
+      if (lutOn) setPalette(curPalKey || ('def-' + it.id), curPalObj);   // Muster mit neuem Cluster
+    }
+    if (it.zoom && !opts.keepVals && !P.keepSize) zoomTarget = Math.max(ZMIN, Math.min(ZMAX, it.zoom / 0.5));
+    if (it.name === 'eye') {   // echtes Auge statt Flecken: Iris-Shader (Muster 9)
+      ['#05070c', '#3d74b8', '#d39a3a'].forEach((c, i) => palTarget.cols[i].set(c));
+      palTarget.accent.set('#ffffff'); palTarget.glow.set('#3d74b8');
+      lutOn = false; anim.lut = 0; anim.pat = 1; U.uPat.value = 9;
+    }
+  }
+  document.querySelectorAll('#pal button[data-id]').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  if (!opts.silent) toast(s.name);
+  gui && gui.controllersRecursive().forEach(c => c.updateDisplay());
+}
+function rebuildPattern() { buildFreq(); if (lutOn && curStyle) setPalette(curPalKey || ('def-' + curStyle.item?.id), curPalObj); }
+function tickPalette(dt) {
+  const a = 1 - Math.exp(-dt * 5);
+  U.uPal.value.forEach((c, i) => c.lerp(palTarget.cols[i], a));
+  U.uAccent.value.lerp(palTarget.accent, a);
+  glowMat.uniforms.uColB.value.lerp(palTarget.glow, a);
+  U.uLutMix.value += (anim.lut - U.uLutMix.value) * a;
+  U.uPatMix.value += (anim.pat - U.uPatMix.value) * a;
+  U.uRainbow.value += (anim.rb - U.uRainbow.value) * a;
+  const gu = glowMat.uniforms;
+  gu.uAQ.value = aqTier();
+  gu.uAur.value += ((anim.aur && gu.uAQ.value > 0 ? 1 : 0) - gu.uAur.value) * a;
+  U.uMix.value += (anim.mix - U.uMix.value) * (1 - Math.exp(-dt * 3.5));
+}
+function setRandomGrad(rp) {
+  GRAD.random = { stops: rp.stops, accent: () => rp.accent };
+  if (!STYLES.find(x => x.id === 'random')) STYLES.push({ id: 'random', name: 'random', kind: 'pal', key: 'random', hidden: true });
+}
+function randomPalette() {
+  const h = Math.random(), spread = 0.06 + Math.random() * 0.14, s = 0.55 + Math.random() * 0.4;
+  const st = [hsl(h, s, 0.18), hsl(h + spread, s, 0.5), hsl(h + spread * 2, s * 0.6, 0.85)];
+  P.randomPal = { stops: st.map(css), accent: css(hsl(h + 0.5, 0.9, 0.58)) };   // landet im Preset-Export
+  setRandomGrad(P.randomPal);
+  applyStyle('random');
+}
+
+// Chips: oben Live-Styles (Vorschaubild), unten Paletten
+const rowS = document.querySelector('#pal .styles'), rowP = document.querySelector('#pal .pals'), rowQ = document.querySelector('#pal .procs');
+for (const s of STYLES) {
+  if (s.hidden) continue;
+  const b = document.createElement('button');
+  b.dataset.id = s.id; b.title = s.name;
+  if (s.kind === 'style') { b.style.setProperty('--c', `url(${s.img}) center/cover`); rowS.appendChild(b); }
+  else if (s.kind === 'proc') { b.style.setProperty('--c', `linear-gradient(120deg,${s.proc.stops.join(',')})`); rowQ.appendChild(b); }
+  else { b.style.setProperty('--c', chipCss(s.key, LP[s.key])); rowP.appendChild(b); }
+  b.onclick = () => applyStyle(s.id);
+}
+const rnd = document.createElement('button');
+rnd.className = 'rnd'; rnd.textContent = '↻'; rnd.title = 'random';
+rnd.onclick = randomPalette;
+rowP.appendChild(rnd);
+
+const toastEl = document.getElementById('toast');
+let toastT = 0;
+function toast(txt, ms = 1400) { toastEl.textContent = txt; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), ms); }
+
+// ── Zoom: Mausrad / Pinch / ↑↓ — multiplikativ + weich (wie Live) ─────────
+const ZMIN = 0.5, ZMAX = 4.0;
+let zoom = 1, zoomTarget = 1;
+const NO_ZOOM = '.lil-gui, #pal, #hud';
+addEventListener('wheel', (e) => {
+  if (e.target.closest && e.target.closest(NO_ZOOM)) return;
+  e.preventDefault();
+  const dy = Math.max(-120, Math.min(120, e.deltaY));
+  zoomTarget = Math.max(ZMIN, Math.min(ZMAX, zoomTarget * Math.exp(-dy * 0.0015)));
+}, { passive: false });
+{
+  let p0 = 0, z0 = 1;
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  addEventListener('touchstart', (e) => { if (e.touches.length === 2) { p0 = dist(e.touches); z0 = zoomTarget; } }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (p0 > 0 && e.touches.length === 2) { e.preventDefault(); zoomTarget = Math.max(ZMIN, Math.min(ZMAX, z0 * dist(e.touches) / p0)); }
+  }, { passive: false });
+  addEventListener('touchend', (e) => { if (e.touches.length < 2) p0 = 0; }, { passive: true });
+}
+
+// ── Wischen (Mobile): links/rechts = Style blättern, wie Live ────────────────
+function stepStyle(d) {
+  const list = STYLES.filter(s => !s.hidden);
+  let i = list.findIndex(s => s.id === P.style);
+  applyStyle(list[(i + d + list.length) % list.length].id);
+}
+{
+  let sx = 0, sy = 0, track = false;
+  renderer.domElement.addEventListener('touchstart', (e) => {
+    track = e.touches.length === 1; if (track) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+  }, { passive: true });
+  renderer.domElement.addEventListener('touchend', (e) => {
+    if (!track) return; track = false;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 50 && Math.abs(dy) < Math.abs(dx) * 0.6) stepStyle(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
+
+// ── Tastatur: ← → Style blättern · ↑ ↓ Zoom · M Music ──────────────────────
+addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+  const a = document.activeElement;
+  if (a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    stepStyle(e.key === 'ArrowRight' ? 1 : -1);
+  } else if (e.key === ' ' && streamKind === 'file') {
+    e.preventDefault();
+    togglePlay();
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    zoomTarget = Math.max(ZMIN, Math.min(ZMAX, zoomTarget * (e.key === 'ArrowUp' ? 1.12 : 1 / 1.12)));
+  } else if (e.key === 'm' || e.key === 'M') {
+    setMusic(!music);
+  } else if (e.key === 'r' || e.key === 'R') {
+    toggleRec();
+  }
+});
+
+// ── Audio: Sprache (Mic), Music Mode (mic roh / tab / system), Simulation ──
+let streamKind = null;   // 'mic' | 'display' — Aufnahme nimmt Musik nie vom Mic
+let actx = null, analyser = null, fbuf = null, stream = null, sim = false, music = false, musicSrc = 'mic';
+const btnMic = document.getElementById('btn-mic');
+const btnSim = document.getElementById('btn-sim');
+const btnMusic = document.getElementById('btn-music');
+const msrcEl = document.getElementById('msrc');
+function stopStream() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  if (fileEl) { fileEl.pause(); }
+  stream = null; analyser = null;
+  if (typeof syncFileCtl === 'function' && streamKind !== 'file') syncFileCtl();
+}
+// Musik-Datei: <audio> → WebAudio-Knoten. Kein Freigabe-Dialog nötig, Ton geht 1:1 in die Aufnahme.
+let fileEl = null, fileNode = null, fileOut = null;
+async function playMusicFile(f) {
+  if (!f) return;
+  actx = actx || new AudioContext({ latencyHint: 'interactive' });
+  await actx.resume();
+  stopStream();
+  if (!fileEl) {
+    fileEl = new Audio(); fileEl.loop = true; fileEl.crossOrigin = 'anonymous';
+    fileNode = actx.createMediaElementSource(fileEl);
+    fileOut = actx.createGain();
+    fileNode.connect(fileOut).connect(actx.destination);   // hörbar (Mute = fileOut.gain 0)
+    if (new URLSearchParams(location.search).get('mute')) fileOut.gain.value = 0;   // ?mute=1: stumm starten (Tests, stille Aufnahme)
+    fileEl.addEventListener('play', syncFileCtl); fileEl.addEventListener('pause', syncFileCtl);
+  }
+  fileEl.src = URL.createObjectURL(f);
+  await fileEl.play();
+  analyser = actx.createAnalyser(); analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0.0;
+  analyser.minDecibels = -90; analyser.maxDecibels = -10;
+  fileNode.connect(analyser);
+  fbuf = new Uint8Array(analyser.frequencyBinCount);
+  streamKind = 'file';
+  sim = false; btnSim.classList.remove('on');
+  if (!music) setMusic(true);
+  msrcEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.src === 'file'));
+  syncFileCtl();
+  toast('♪ ' + f.name.replace(/\.[^.]+$/, ''));
+}
+const fctlEl = document.getElementById('fctl');
+const btnPlay = document.getElementById('btn-play'), btnMute = document.getElementById('btn-mute');
+function syncFileCtl() {
+  fctlEl.classList.toggle('show', streamKind === 'file' && !!fileEl);
+  btnPlay.textContent = fileEl && !fileEl.paused ? '❚❚' : '▶';
+  const muted = fileOut && fileOut.gain.value === 0;
+  btnMute.textContent = muted ? '🔇' : '🔊'; btnMute.classList.toggle('on', muted);
+}
+function togglePlay() { if (!fileEl || streamKind !== 'file') return; if (fileEl.paused) { actx.resume(); fileEl.play(); } else fileEl.pause(); }
+btnPlay.onclick = togglePlay;
+btnMute.onclick = () => { if (!fileOut) return; fileOut.gain.value = fileOut.gain.value === 0 ? 1 : 0; syncFileCtl(); };
+const fileInput = document.getElementById('music-file');
+// ?music=<pfad> → Datei vom Lab-Server laden und abspielen; blockt Chrome Autoplay, startet der erste Klick
+{
+  const mq = new URLSearchParams(location.search).get('music');
+  if (mq) fetch(mq).then(r => r.blob()).then(b => {
+    const f = new File([b], decodeURIComponent(mq.split('/').pop()), { type: b.type || 'audio/mpeg' });
+    const sp = new URLSearchParams(location.search);
+    const auto = () => {
+      if (sp.get('show')) setShow(true, +sp.get('show') || 3);
+      if (sp.get('rec')) {
+        P.recMode = 'ring'; P.recMic = false;
+        fileEl.currentTime = 0; fileEl.loop = false;
+        startRec();
+        fileEl.addEventListener('ended', () => { if (rec && rec.state === 'recording') rec.stop(); setShow(false); }, { once: true });
+      }
+    };
+    playMusicFile(f).then(auto, () => {
+      toast('click to play ♪');
+      addEventListener('pointerdown', () => playMusicFile(f).then(auto), { once: true });
+    });
+  }).catch(e => { console.warn('music param', e); toast('music file not found'); });
+}
+fileInput.onchange = () => { playMusicFile(fileInput.files[0]); fileInput.value = ''; };
+addEventListener('dragover', (e) => { e.preventDefault(); });
+addEventListener('drop', (e) => { e.preventDefault(); const f = [...e.dataTransfer.files].find(x => x.type.startsWith('audio/')); if (f) playMusicFile(f); });
+function connect(st, fft, kind = 'mic') {
+  stopStream();
+  stream = st; streamKind = kind;
+  syncFileCtl();
+  actx = actx || new AudioContext({ latencyHint: 'interactive' });
+  actx.resume();
+  analyser = actx.createAnalyser();
+  analyser.fftSize = fft;
+  analyser.smoothingTimeConstant = music ? 0.0 : 0.4;
+  if (kind === 'display') { analyser.minDecibels = -90; analyser.maxDecibels = -10; }   // Tab/System = gemasterte Musik
+  actx.createMediaStreamSource(new MediaStream(st.getAudioTracks())).connect(analyser);
+  fbuf = new Uint8Array(analyser.frequencyBinCount);
+  sim = false; btnSim.classList.remove('on');
+  st.getAudioTracks()[0]?.addEventListener('ended', () => { if (stream === st) { stopStream(); toast('source ended'); } });
+}
+async function displayAudio(src) {
+  const opts = src === 'system'
+    ? { video: true, audio: true, systemAudio: 'include', windowAudio: 'system', selfBrowserSurface: 'exclude', monitorTypeSurfaces: 'include' }
+    : { video: { displaySurface: 'browser' }, audio: { suppressLocalAudioPlayback: false }, selfBrowserSurface: 'exclude', preferCurrentTab: false };
+  const st = await navigator.mediaDevices.getDisplayMedia(opts);
+  if (!st.getAudioTracks().length) { st.getTracks().forEach(t => t.stop()); toast('no audio shared — tick “share audio”'); return null; }
+  st.getVideoTracks().forEach(t => t.stop());
+  return st;
+}
+async function startMusicSource(src) {
+  musicSrc = src;
+  msrcEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.src === src));
+  try {
+    const st = src === 'mic'
+      ? await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+      : await displayAudio(src);
+    if (st) connect(st, 2048, src === 'mic' ? 'mic' : 'display');
+  } catch (e) { console.warn('music source', e); toast('source denied'); }
+}
+function setMusic(on) {
+  music = on;
+  btnMusic.classList.toggle('on', on);
+  msrcEl.classList.toggle('show', on);
+  btnMic.classList.remove('on');
+  if (analyser) analyser.smoothingTimeConstant = on ? 0.0 : 0.4;
+  toast(on ? 'music mode' : 'voice mode');
+  gui && gui.controllersRecursive().forEach(c => c.updateDisplay());
+}
+btnMic.onclick = async () => {
+  if (music) setMusic(false);
+  try {
+    connect(await navigator.mediaDevices.getUserMedia({ audio: true }), 2048);
+    btnMic.classList.add('on');
+  } catch (e) { console.warn('mic', e); }
+};
+btnMusic.onclick = () => setMusic(!music);
+msrcEl.querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.src === 'file' ? fileInput.click() : startMusicSource(b.dataset.src));
+btnSim.onclick = () => { sim = !sim; btnSim.classList.toggle('on', sim); };
+
+const A = { level: 0, bass: 0, high: 0, speak: 0, beat: 0, bassAvg: 0, lastBeat: 0, peak: 0.3, eFast: 0, eSlow: 0, lastDrop: 0, oAvg: 0, oDev: 0, oPrev: 0, oLast: -9, fDev: 0.01 };
+// Music FX: Ereignisse aus der Beat-/Drop-Erkennung
+// Satelliten-Stoß (klassischer Ring: Chaos-Kick + Dämpfung + weiche Rückholkraft): Anstieg ~12 ms, Rücklauf ~0,6 s,
+// kein Überschwingen. satA = Stärke des jüngsten Kicks, satR = Anstieg 0→1, satK0 = voriger Kick, klingt aus.
+function satTick(dt) {
+  FX.satR += (1 - FX.satR) * (1 - Math.exp(-dt / 0.012));
+  const f = Math.exp(-dt / 0.6); FX.satA *= f; FX.satK0 *= f; FX.satK00 *= f;
+  FX.satK = FX.satA * FX.satR;
+}
+function satKick(a) { FX.satK00 = FX.satK0; FX.satK0 = FX.satK; FX.satA = a; FX.satR = 0; FX.satN = (FX.satN + 1) % 64; }   // Rest von Kick N-3 (< 10 %) fällt weg
+const FX = { satK: 0, satK0: 0, satK00: 0, satA: 0, satR: 1, satN: 0, punch: 0, beats: 0, wave: 0, lastBeatMs: 0, beatT: [], bpm: 0, bpmK: 1, brPh: 0, breath: 1 };
+// BPM aus den Beat-Abständen: Median der letzten 16, auf 70–180 gefaltet
+function trackBpm(t) {
+  FX.beatT.push(t); if (FX.beatT.length > 17) FX.beatT.shift();
+  const iv = []; for (let i = 1; i < FX.beatT.length; i++) { const d = FX.beatT[i] - FX.beatT[i - 1]; if (d > 0.25 && d < 1.5) iv.push(d); }
+  if (iv.length < 6) return;
+  iv.sort((a, b) => a - b);
+  let bpm = 60 / iv[iv.length >> 1];
+  while (bpm < 70) bpm *= 2; while (bpm > 180) bpm /= 2;
+  FX.bpm = FX.bpm ? FX.bpm + (bpm - FX.bpm) * 0.12 : bpm;
+}
+function onBeat(t, strength) {
+  if (!music || sim) return;
+  FX.lastBeatMs = performance.now();
+  satKick(0.75 * Math.min(1.2, 0.5 + strength * 0.7));   // Satelliten stieben auseinander (Richtung je Kick neu)
+  if (P.fxPunch) FX.punch = 1;
+  if (P.fxWave) {   // älteste der 4 Wellen ersetzen
+    const w = U.uWaves.value, a = U.uWaveAmp.value, i = FX.wave++ % 4;
+    w.setComponent(i, t); a.setComponent(i, P.fxWaveAmt * Math.min(1, 0.5 + strength * 0.6));
+  }
+  FX.beats++;
+  if (SHOW.on && P.fxBeatShow && FX.beats % Math.max(1, Math.round(P.fxBeats)) === 0) { showStep(performance.now()); SHOW.next = performance.now() + SHOW.sec * 1000; }
+}
+function onDrop(t) {
+  if (sim) return;
+  if (P.fxPunch) FX.punch = 1.6;
+  satKick(0.9);
+  if (SHOW.on && P.fxBeatShow) { showStep(performance.now()); FX.beats = 0; }
+}
+const specS = new Float32Array(SPEC_N);
+function sampleAudio(t, dt) {
+  if (EMBED) {   // Quelle + Modus folgen der Haupt-Seite (Mic, Call, Musik)
+    let pa = null, pm = 'speech';
+    try { pa = parent.vhExpAudio && parent.vhExpAudio(); pm = parent.vhExpMode ? parent.vhExpMode() : 'speech'; } catch (_) {}
+    if (pa !== analyser) { analyser = pa; fbuf = pa ? new Uint8Array(pa.frequencyBinCount) : null; }
+    if ((pm === 'music') !== music) setMusic(pm === 'music');
+    // Musik: FFT-Fenster 1024 statt 2048 (21 statt 43 ms) → Kick früher und mit Bassline sicherer erkannt
+    // (gemessen 18.10.: 0 statt 18 von 36 Kicks verpasst); Sprache bleibt bei 2048 (Look unverändert)
+    if (analyser) { const want = music ? 1024 : 2048; if (analyser.fftSize !== want) { analyser.fftSize = want; fbuf = new Uint8Array(analyser.frequencyBinCount); } }
+    if (analyser) { const m = music; analyser.minDecibels = m ? -90 : -100; analyser.maxDecibels = m ? -10 : -30; }
+    sim = false;
+  }
+  let lv = 0, bs = 0, hi = 0;
+  const raw = new Float32Array(SPEC_N);
+  if (analyser && !sim) {
+    analyser.getByteFrequencyData(fbuf);
+    const n = fbuf.length, ny = analyser.context.sampleRate / 2;
+    const bin = (f) => Math.min(n - 1, Math.max(0, Math.round(f / ny * n)));
+    let sum = 0;
+    for (let i = 0; i < n; i++) sum += fbuf[i];
+    lv = Math.min(1, sum / n / 255 * (analyser.maxDecibels > -20 ? 3.2 : 2.2));   // weiter Messbereich (Musik) → Pegel anheben
+    let b = 0; for (let i = bin(20); i <= bin(150); i++) b = Math.max(b, fbuf[i]); bs = Math.min(1, b / 255 * 1.05);
+    let hsum = 0, hc = 0; for (let i = bin(3000); i <= bin(12000); i++) { hsum += fbuf[i]; hc++; } hi = Math.min(1, hsum / Math.max(1, hc) / 255 * 3.0);
+    // 64 log-Bänder 30 Hz … 12 kHz
+    for (let k = 0; k < SPEC_N; k++) {
+      const f0 = 30 * Math.pow(400, k / SPEC_N), f1 = 30 * Math.pow(400, (k + 1) / SPEC_N);
+      let m = 0; for (let i = bin(f0); i <= Math.max(bin(f0), bin(f1)); i++) m = Math.max(m, fbuf[i]);
+      raw[k] = m / 255;
+    }
+  } else if (sim && !music) {
+    // Silben-Hüllkurve: 4–6 Hz Silbenrate, Phrasen mit Pausen
+    const phrase = Math.max(0, Math.sin(t * 0.55) * 1.3 - 0.25);
+    const syl = 0.5 + 0.5 * Math.sin(t * 9.0 + Math.sin(t * 3.1) * 2.0);
+    lv = Math.min(1, phrase * (0.25 + syl * 0.75));
+    bs = lv * (0.7 + 0.3 * Math.sin(t * 7.3));
+    hi = lv * Math.max(0, Math.sin(t * 17.0)) * 0.8;
+    // Formanten wandern je Silbe (F0 ~120 Hz, F1 300–800 Hz, F2 900–2500 Hz, Zischlaute oben)
+    const sylId = Math.floor(t * 11.0 / TWO_PI);
+    const f1 = 0.38 + 0.08 * Math.sin(sylId * 2.1), f2 = 0.55 + 0.08 * Math.sin(sylId * 1.3 + 1);
+    const fric = vhHash01(sylId) > 0.75 ? 1 : 0;
+    for (let k = 0; k < SPEC_N; k++) {
+      const x = k / SPEC_N;
+      const g = (c, w) => Math.exp(-((x - c) * (x - c)) / (w * w));
+      raw[k] = lv * (0.9 * g(0.22, 0.05) + 0.8 * g(f1, 0.06) + 0.6 * g(f2, 0.07) + fric * 0.7 * g(0.88, 0.08)) + Math.random() * 0.02 * lv;
+    }
+  } else if (sim && music) {
+    // 120 BPM: Kick auf jedem Schlag, Hats auf Achteln, Pads wandern
+    const beatPh = (t * 2) % 1, eighth = (t * 4) % 1;
+    const kick = Math.exp(-beatPh * 9), hat = Math.exp(-eighth * 22) * 0.6;
+    for (let k = 0; k < SPEC_N; k++) {
+      const x = k / SPEC_N;
+      const pad = 0.35 * (0.5 + 0.5 * Math.sin(t * 0.7 + x * 9)) * Math.exp(-x * 1.5);
+      raw[k] = Math.min(1, kick * Math.exp(-x * 14) * 1.1 + pad + hat * Math.max(0, x - 0.55) * 1.6 + Math.random() * 0.05);
+    }
+    bs = kick; hi = hat; lv = 0.35 + kick * 0.4;
+  }
+  const bsRaw = bs;   // Beat-/BPM-Erkennung immer auf dem rohen Bass (Pegel-Automatik hob sonst die Schwelle → kaum Beats)
+  if (EMBED && music && analyser) {
+    A.agcL = Math.max(lv, (A.agcL || 0.2) * 0.998, 0.12); A.agcB = Math.max(bs, (A.agcB || 0.2) * 0.998, 0.12);
+    lv = Math.min(1, lv / A.agcL * 0.75); bs = Math.min(1, bs / A.agcB * 0.9);
+  }
+  // Spektrum glätten + Auto-Gain (leise Quellen füllen trotzdem den Ring)
+  let mx = 0;
+  for (let k = 0; k < SPEC_N; k++) {
+    const v = raw[k];
+    specS[k] += (v - specS[k]) * (v > specS[k] ? 0.22 : 0.06);   // weich: kein Zucken
+    mx = Math.max(mx, specS[k]);
+  }
+  A.peak = Math.max(mx, A.peak * 0.997, 0.25);
+  for (let k = 0; k < SPEC_N; k++) specData[k] = Math.min(255, Math.pow(specS[k] / A.peak, 1.3) * 255);
+  specTex.needsUpdate = true;
+  // Beat: Bass-Fluss über laufendem Mittel, Sperrzeit 0.25 s
+  // Beat adaptiv: über Mittel + 1,6 × mittlere Abweichung, steigende Flanke (vorher Mittel × 1,35: bei laut
+  // gemasterter Musik liegt der Bass im Mittel schon hoch → fast nie ein Beat)
+  A.bassAvg += (bsRaw - A.bassAvg) * 0.04;
+  // Onset per Flux: Kick = schneller Anstieg (gemessen 185→217 bei Grundpegel ~185, also nur +18 % — absolute Schwellen versagen)
+  const flux = bsRaw - A.oPrev;
+  A.fDev += (Math.abs(flux) - A.fDev) * 0.05;
+  const onset = flux > Math.max(0.035, A.fDev * 3);
+  if (onset && t - A.lastBeat > 0.25) { A.beat = Math.min(1, A.beat + (music ? 0.6 : 0.2)); A.lastBeat = t; onBeat(t, bsRaw); }   // Sprache: Silben-Onsets nur leicht (Produktentscheidung 17.10.)
+  // BPM-Onsets (nur fürs Tempo): Bass über Mittel + 1,4 × mittlere Abweichung, Sperrzeit 0,28 s
+  A.oAvg += (bsRaw - A.oAvg) * 0.05; A.oDev += (Math.abs(bsRaw - A.oAvg) - A.oDev) * 0.05;
+  if (music && !sim && onset && t - A.oLast > 0.28) { A.oLast = t; trackBpm(t); }
+  A.oPrev = bsRaw;
+  // Drop: kurze Energie springt deutlich über die lange (nach Break/Build)
+  A.eFast += (lv - A.eFast) * 0.08; A.eSlow += (lv - A.eSlow) * 0.004;
+  if (music && A.eFast > A.eSlow * 1.45 + 0.05 && A.eFast > 0.3 && A.eSlow > 0.08 && t - A.lastDrop > 10) { A.lastDrop = t; onDrop(t); }
+  A.beat *= Math.exp(-dt * 3);
+  // Attack schnell, Release langsam; Sprache weicher (Aufblitzen sanft an und ab, Produktentscheidung 17.10.)
+  const kA = music ? 0.10 : 0.035, kR = music ? 0.04 : 0.02;
+  const k = (cur, tgt) => cur + (tgt - cur) * (tgt > cur ? kA : kR);
+  A.level = k(A.level, lv); A.bass = k(A.bass, bs); A.high = k(A.high, hi);
+  A.speak += ((lv > 0.08 && !music ? 1 : 0) - A.speak) * 0.03;
+}
+
+// ── Aufnahme: nur Canvas-Pixel (ohne UI) + Ton der aktiven Quelle → Datei ──
+// Ohne laufende Quelle (nur SIM) fragt REC nach Tab-/Systemton, damit das Video Ton hat.
+const btnRec = document.getElementById('btn-rec');
+let rec = null, recChunks = [], recT0 = 0, recTimer = 0;
+const recMime = ['video/mp4;codecs=avc3,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
+  .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+// Modus 'ui' (Promo): ganzer Tab/Bildschirm inkl. Dev-Panel + Musik (Tab-/Systemton) + Mic, gemischt.
+// Modus 'ring': nur Canvas-Pixel + Ton der aktiven Quelle.
+let recExtra = [], recOwnsStream = false, recLog = [];   // recLog: welche Tonquellen wirklich in der Aufnahme landen (Diagnose)   // Streams, die nur für die Aufnahme geöffnet wurden (beim Stopp schließen)
+async function startRec() {
+  if (!window.MediaRecorder) { toast('recording not supported'); return; }
+  actx = actx || new AudioContext({ latencyHint: 'interactive' });
+  await actx.resume();
+  const dest = actx.createMediaStreamDestination();
+  recLog = [];
+  const logTr = (src, tracks) => tracks.forEach(t => recLog.push({ src, kind: t.kind, label: t.label, settings: t.getSettings ? t.getSettings() : {} }));
+  const live = (st) => st && st.getAudioTracks().some(t => t.readyState === 'live');
+  const fileOn = streamKind === 'file' && fileEl && !fileEl.paused;
+  const hadSource = fileOn || (live(stream) && streamKind === 'display');   // vom Nutzer gewählte Quelle vor REC
+  if (fileOn) { fileNode.connect(dest); recLog.push({ src: 'file → rec', label: fileEl.src.slice(0, 40) }); }   // Datei-Musik direkt in die Aufnahme
+  let videoTracks = [];
+  recExtra = [];
+  if (P.recMode === 'ui') {
+    // Chrome-Dialog: „Dieser Tab“ (Tab-Ton) oder „Gesamter Bildschirm“ + „Systemaudio teilen“ (z. B. Spotify-App)
+    toast('pick tab or screen · tick share audio');
+    let disp;
+    try {
+      disp = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 60, displaySurface: 'browser' },
+        // Musik-Datei läuft schon direkt in die Aufnahme → Tab-Ton nicht zusätzlich (sonst doppelt/Echo)
+        audio: fileOn ? false : { suppressLocalAudioPlayback: false, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        preferCurrentTab: true, selfBrowserSurface: 'include', systemAudio: 'include', surfaceSwitching: 'exclude',
+      });
+    } catch (e) { toast('recording cancelled'); return; }
+    recExtra.push(disp);
+    logTr('display (dialog)', disp.getTracks());
+    videoTracks = disp.getVideoTracks();
+    videoTracks[0]?.addEventListener('ended', () => { if (rec && rec.state === 'recording') rec.stop(); });   // „Freigabe beenden“ stoppt auch
+    const dispAudio = fileOn ? [] : disp.getAudioTracks();
+    if (dispAudio.length) {
+      actx.createMediaStreamSource(new MediaStream(dispAudio)).connect(dest);
+      logTr('display audio → rec', dispAudio);
+      // Ring hört die Musik mit, falls gerade keine eigene Quelle läuft
+      if (!fileOn && (!live(stream) || streamKind !== 'display')) { connect(new MediaStream(dispAudio.map(t => t.clone())), 2048, 'display'); recOwnsStream = true; if (!music) setMusic(true); }
+    }
+    // Stimme: Mic dazu (roh, ohne Sprachfilter → klingt wie aufgenommen, nicht wie Telefon)
+    if (P.recMic) {
+      try {
+        const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } });
+        recExtra.push(mic);
+        const g = actx.createGain(); g.gain.value = P.recMicGain;
+        actx.createMediaStreamSource(mic).connect(g).connect(dest);
+        logTr('mic → rec', mic.getAudioTracks());
+        // Mic geht nur in die Tonspur, nie in die Ring-Analyse (Ring reagiert während REC nur auf die Musik)
+      } catch (e) { toast('mic denied · music only'); }
+    }
+    if (!dispAudio.length && !fileOn) toast('no audio shared · ' + (P.recMic ? 'mic only' : 'video only'));
+  } else {
+    if (!fileOn && (!live(stream) || streamKind !== 'display')) {
+      toast('pick music: share tab or screen + audio');
+      try { const st = await displayAudio('tab'); if (st) { if (!music) setMusic(true); connect(st, 2048, 'display'); } } catch (e) { /* ohne Musik weiter */ }
+    }
+    videoTracks = renderer.domElement.captureStream(60).getVideoTracks();
+    if (live(stream) && streamKind === 'display') { actx.createMediaStreamSource(new MediaStream(stream.getAudioTracks())).connect(dest); logTr('music source → rec', stream.getAudioTracks()); }
+    if (P.recMic) {
+      try {
+        const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } });
+        recExtra.push(mic);
+        const g = actx.createGain(); g.gain.value = P.recMicGain;
+        actx.createMediaStreamSource(mic).connect(g).connect(dest);
+        logTr('mic → rec', mic.getAudioTracks());
+      } catch (e) { toast('mic denied'); }
+    }
+  }
+  const hasMusic = fileOn || (P.recMode === 'ui' ? recExtra.some(st => st.getVideoTracks().length && live(st)) : (live(stream) && streamKind === 'display'));
+  const hasMic = recExtra.some(st => !st.getVideoTracks().length && live(st));
+  const hasAudio = hasMusic || hasMic;
+  const srcLabel = hasMusic && hasMic ? 'music + mic' : hasMusic ? 'music' : hasMic ? 'mic only — no music shared' : 'no audio';
+  const tracks = [...videoTracks, ...(hasAudio ? dest.stream.getAudioTracks() : [])];
+  recLog.push({ meta: { mode: P.recMode, recMic: P.recMic, fileOn, streamKind, music, finalTracks: tracks.map(t => t.kind + ':' + t.label) } });
+  console.info('[rec] sources', JSON.stringify(recLog));
+  rec = new MediaRecorder(new MediaStream(tracks), { mimeType: recMime || undefined, videoBitsPerSecond: P.recMode === 'ui' ? 16e6 : 12e6, audioBitsPerSecond: 256e3 });
+  recChunks = [];
+  rec.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); };
+  rec.onstop = () => {
+    const type = rec.mimeType || 'video/webm';
+    const blob = new Blob(recChunks, { type });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `voicehook-${P.recMode}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${type.includes('mp4') ? 'mp4' : 'webm'}`;
+    // Lab-Server speichert + wandelt in QuickTime-H.264 um (→ ~/Downloads/voicehook-recordings); nur wenn das scheitert: Browser-Download
+    const fallback = () => { a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+    fetch('/recordings/' + a.download.replace(/\.\w+$/, '.sources.json'), { method: 'PUT', body: JSON.stringify(recLog, null, 1) }).catch(() => {});
+    fetch('/recordings/' + a.download, { method: 'PUT', body: blob }).then(r => {
+      if (!r.ok) return fallback();
+      URL.revokeObjectURL(a.href);
+      if (!a.download.endsWith('.mp4')) { toast('saved · recordings/' + a.download, 5000); return; }
+      toast('converting for QuickTime …', 60000);
+      const poll = setInterval(() => fetch('/convert-status/' + a.download).then(x => x.json()).then(j => {
+        if (j.state === 'done') { clearInterval(poll); toast('✓ QuickTime file ready · ' + j.path, 8000); }
+        else if (j.state === 'failed' || j.state === 'none') { clearInterval(poll); toast('convert failed · original in recordings/', 8000); }
+      }).catch(() => {}), 2000);
+    }).catch(fallback);
+    recExtra.forEach(st => st.getTracks().forEach(t => t.stop())); recExtra = [];
+    recClock.postMessage(0);
+    // Geklonte Bildschirm-Tonspur gehört zur Aufnahme → mit beenden, sonst bleibt Chromes Freigabe aktiv
+    if (recOwnsStream) { stopStream(); recOwnsStream = false; }
+    btnRec.classList.remove('rec'); btnRec.textContent = '● REC'; clearInterval(recTimer);
+    // Selbsttest der Datei: Tonspur dekodieren, Spitzenpegel melden
+    blob.arrayBuffer().then(buf => new AudioContext().decodeAudioData(buf)).then(ab => {
+      let pk = 0; for (let c = 0; c < ab.numberOfChannels; c++) { const d = ab.getChannelData(c); for (let i = 0; i < d.length; i += 64) pk = Math.max(pk, Math.abs(d[i])); }
+      const db = pk > 0 ? Math.round(20 * Math.log10(pk)) : -99;
+      toast(db > -60 ? `file check · audio peak ${db} dB ✓` : 'file check · audio track SILENT', 5000);
+      console.info('[rec] file audio peak dB', db, 'sources:', srcLabel);
+    }).catch(() => { toast('file check · NO audio track', 5000); console.info('[rec] no decodable audio track'); });
+    toast('saved · ' + srcLabel);
+  };
+  rec.start(500);
+  recClock.postMessage(1);
+  recT0 = performance.now();
+  btnRec.classList.add('rec');
+  const meter = actx.createAnalyser(); meter.fftSize = 1024;
+  actx.createMediaStreamSource(dest.stream).connect(meter);
+  const mbuf = new Float32Array(meter.fftSize);
+  recTimer = setInterval(() => {
+    const s = Math.floor((performance.now() - recT0) / 1000);
+    meter.getFloatTimeDomainData(mbuf);
+    let pk = 0; for (const v of mbuf) pk = Math.max(pk, Math.abs(v));
+    const db = pk > 0 ? 20 * Math.log10(pk) : -99;
+    const bars = db < -50 ? '·····' : '▮'.repeat(Math.max(1, Math.min(5, Math.round((db + 50) / 10)))).padEnd(5, '·');
+    btnRec.textContent = `■ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}  ${bars}`;
+  }, 150);
+  toast(hasMic ? '● recording · MIC IS ON · ' + srcLabel : 'recording · ' + srcLabel, hasMic ? 4000 : 1400);
+}
+function toggleRec() { if (rec && rec.state === 'recording') rec.stop(); else startRec(); }
+btnRec.onclick = toggleRec;
+
+// ── Pointer-Parallax ───────────────────────────────────────────────────────
+const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+addEventListener('pointermove', e => {
+  mouse.x = e.clientX / innerWidth * 2 - 1;
+  mouse.y = e.clientY / innerHeight * 2 - 1;
+});
+
+// ── Auto-Show: alle N s nächster Style + neue Settings, weich überblendet ──
+// Läuft im tick() (nicht per setInterval) → auch mit Rec-Taktgeber im verdeckten Fenster flüssig.
+const SHOW_RANGES = {
+  twist: [0, 0.2],   // Größe (rMajor/rMinor/size) bleibt fest: Wechsel war zu unruhig flow: [0.015, 0.08],
+  tilt: [-0.6, 0.25], noiseAmp: [0.03, 0.28], noiseFreq: [0.3, 4], musicPush: [0.6, 1.5],
+  rim: [0.8, 3], light: [0.6, 2], dof: [0.3, 1.4], freqColor: [0.35, 1],   // hue bleibt: sonst verfälscht jeder Style
+  glow: [0.1, 1.3], exposure: [1.2, 2.2], bandGain: [1.4, 3],
+};
+const SHOW = { on: false, sec: 3, next: 0, t0: 0, dur: 1.2, from: null, to: null };
+function showStep(now) {
+  stepStyle(1);
+  SHOW.from = {}; SHOW.to = {};
+  for (const k in SHOW_RANGES) { const [a, b] = SHOW_RANGES[k]; SHOW.from[k] = P[k]; SHOW.to[k] = a + Math.random() * (b - a); }
+  SHOW.t0 = now;
+}
+function showTick(now) {
+  if (!SHOW.on) return;
+  const beatSync = P.fxBeatShow && now - FX.lastBeatMs < 4000;
+  if (now >= SHOW.next && !beatSync) { SHOW.next = now + SHOW.sec * 1000; showStep(now); }
+  if (!SHOW.to) return;
+  const x = Math.min(1, (now - SHOW.t0) / (SHOW.dur * 1000)), e = x * x * (3 - 2 * x);
+  for (const k in SHOW.to) {
+    P[k] = SHOW.from[k] + (SHOW.to[k] - SHOW.from[k]) * e;
+    const u = U['u' + k[0].toUpperCase() + k.slice(1)]; if (u) u.value = P[k];
+  }
+  glowMat.uniforms.uGlow.value = P.glow;
+  if (x >= 1) { SHOW.to = null; gui.controllersRecursive().forEach(c => c.updateDisplay()); }
+}
+function setShow(on, sec = SHOW.sec) {
+  SHOW.on = on; SHOW.sec = sec; SHOW.next = 0; SHOW.to = null;
+  toast(on ? `auto show · ${sec}s` : 'auto show off');
+}
+
+// ── GUI ────────────────────────────────────────────────────────────────────
+let gui = null;
+gui = new GUI({ title: 'ring lab' });
+const set = (k) => (v) => { U['u' + k[0].toUpperCase() + k.slice(1)].value = v; };
+const fF = gui.addFolder('Form');
+fF.add(P, 'count', 10000, 150000, 5000).onFinishChange(() => { buildParticles(); applyStyle(P.style, { silent: true }); });
+fF.add(P, 'haloShare', 0, 0.2, 0.01).onFinishChange(() => { buildParticles(); applyStyle(P.style, { silent: true }); });
+fF.add(P, 'satSpeed', 0, 1, 0.01).name('Satellites: speed');
+fF.add(P, 'satInc', 0, 2, 0.05).name('Satellites: orbit tilt').onChange(set('satInc'));
+fF.add(P, 'satEject', 0, 3, 0.05).name('Satellites: bass eject').onChange(set('satEject'));
+fF.add(P, 'satBpm').name('Satellites: follow BPM');
+fF.add(P, 'rMajor', 1.5, 3.2, 0.01).onChange(set('rMajor'));
+fF.add(P, 'rMinor', 0.3, 1.5, 0.01).onChange(set('rMinor'));
+fF.add(P, 'size', 5, 60, 0.5).onChange(set('size'));
+fF.add(P, 'tilt', -0.8, 0.8, 0.01);
+gui.add(P, 'calm', 0, 1, 0.01).name('Calm');
+const fS = gui.addFolder('Style');
+fS.add(P, 'style', Object.fromEntries(STYLES.filter(s => !s.hidden).map(s => [(s.kind === 'style' ? '★ ' : s.kind === 'proc' ? '◆ ' : '') + s.name, s.id]))).onChange(v => applyStyle(v));
+fS.add(P, 'cluster', 0, 1, 0.01).name('Cluster').onFinishChange(rebuildPattern);
+fS.add(P, 'hue', -0.30, 0.30, 0.005).name('Hue shift').onChange(set('hue'));
+fS.add(P, 'lutGain', 0.5, 4, 0.05).name('Pattern brightness').onChange(set('lutGain'));
+fS.add(P, 'freqColor', 0, 1, 0.01).name('Frequency → color').onChange(set('freqColor'));
+fS.add(P, 'bandGain', 0, 3, 0.05).name('Island response').onChange(set('bandGain'));
+fS.add(P, 'patternTwist').name('Twist on patterns').onChange(v => { if (!v) rebuildPattern(); });   // aus → Muster neu scharf
+fS.add({ randomPalette }, 'randomPalette').name('↻ Random');
+fS.add(P, 'keepSize').name('Keep size on style change');
+const fMu = gui.addFolder('Music');
+fMu.add(P, 'musicCalm', 0, 1, 0.01).name('Calm (music)');
+fMu.add(P, 'musicPush', 0, 1.5, 0.01).name('Spectrum push').onChange(set('musicPush'));
+const fFx = gui.addFolder('Music FX');
+fFx.add(P, 'fxPunch').name('A · Kick punch');
+fFx.add(P, 'fxPunchAmt', 0, 1.5, 0.05).name('   punch strength');
+fFx.add(P, 'fxBeatShow').name('B · Show on beat / drop');
+fFx.add(P, 'fxBeats', 1, 32, 1).name('   change every N beats');
+fFx.add(P, 'fxEq').name('C · Circular EQ');
+fFx.add(P, 'fxEqAmt', 0, 1, 0.05).name('   EQ amount');
+fFx.add(P, 'fxWave').name('D · Beat shockwaves');
+fFx.add(P, 'fxWaveAmt', 0, 1.5, 0.05).name('   wave strength');
+fFx.add(P, 'fxBreath').name('E · Camera breath');
+fFx.add(P, 'fxBreathAmt', 0, 0.4, 0.01).name('   breath depth');
+const fM = gui.addFolder('Motion');
+fM.add(P, 'flow', 0, 0.12, 0.001);
+fM.add(P, 'twist', 0, 0.3, 0.002);
+fM.add(P, 'noiseAmp', 0, 0.5, 0.005).onChange(set('noiseAmp'));
+fM.add(P, 'noiseFreq', 0.2, 5, 0.05).onChange(set('noiseFreq'));
+fM.add(P, 'audioPush', 0, 1.5, 0.01).onChange(set('audioPush'));
+fM.add(P, 'parallax', 0, 0.6, 0.01);
+const f3 = gui.addFolder('3D / Light');
+f3.add(P, 'focus', 5, 12, 0.05);
+f3.add(P, 'dof', 0, 1.5, 0.01).onChange(set('dof'));
+f3.add(P, 'rim', 0, 4, 0.05).onChange(set('rim'));
+f3.add(P, 'light', 0, 2, 0.05).onChange(set('light'));
+f3.add(P, 'depthFade', 0, 1, 0.01).onChange(set('depthFade'));
+const fC = gui.addFolder('Color');
+const reTeal = () => { if (P.style === 'teal') applyStyle('teal', { silent: true }); };
+fC.addColor(P, 'colA').name('teal: depth').onChange(reTeal);
+fC.addColor(P, 'colB').name('teal: main').onChange(reTeal);
+fC.addColor(P, 'colC').name('teal: accent').onChange(reTeal);
+fC.add(P, 'exposure', 0.2, 3, 0.05).onChange(set('exposure'));
+fC.add(P, 'glow', 0, 2, 0.05).onChange(v => glowMat.uniforms.uGlow.value = v);
+const fR = gui.addFolder('Recording');
+fR.add(P, 'recMode', { 'Interface (tab/screen + panel)': 'ui', 'Ring only': 'ring' }).name('Mode');
+fR.add(P, 'recMic').name('Record mic');
+fR.add(P, 'recMicGain', 0, 2, 0.05).name('Mic level');
+fR.add({ toggleRec }, 'toggleRec').name('● REC / ■ Stop  (R)');
+fR.add(SHOW, 'on').name('Auto show (styles + settings)').onChange(v => setShow(v));
+fR.add(SHOW, 'sec', 1, 10, 0.5).name('Auto show every s');
+const fP = gui.addFolder('Performance');
+fP.add(P, 'dpr', 0.75, 2, 0.25).onChange(() => applyDpr());
+gui.add({ copy() {
+  navigator.clipboard.writeText(JSON.stringify(P, null, 2));
+}}, 'copy').name('Preset → Clipboard');
+// Preset laden: alte Schlüssel (palette/density) werden auf style/cluster übersetzt
+function loadPreset(o) {
+  if (!o) return;
+  const q = Object.assign({}, o);
+  if (q.palette && !q.style) q.style = q.palette;
+  if (q.density !== undefined && q.cluster === undefined) q.cluster = q.density;
+  delete q.palette; delete q.density;
+  delete q.recMic;   // Mic für REC nie aus einem Preset einschalten (Zug-Lärm!) — nur per Häkchen in dieser Sitzung
+  const rebuild = (q.count && Math.min(q.count, MOBILE ? MOBILE_MAX : Infinity) !== P.count) || (q.haloShare !== undefined && q.haloShare !== P.haloShare);
+  if (q.randomPal) { P.randomPal = q.randomPal; setRandomGrad(q.randomPal); }
+  delete q.randomPal;
+  for (const k in q) if (k in P) P[k] = q[k];
+  if (MOBILE) { P.count = Math.min(P.count, MOBILE_MAX); P.dpr = Math.min(2, devicePixelRatio); }
+  for (const k of ['rMajor','rMinor','size','noiseAmp','noiseFreq','audioPush','musicPush','dof','rim','light','depthFade','exposure','lutGain','hue','freqColor','bandGain'])
+    U['u' + k[0].toUpperCase() + k.slice(1)].value = P[k];
+  U.uSatInc.value = P.satInc; U.uSatEject.value = P.satEject;
+  glowMat.uniforms.uGlow.value = P.glow;
+  applyDpr();
+  U.uHaloVis.value = 1;
+  if (rebuild) buildParticles(); else buildFreq();
+  applyStyle(STYLES.find(s => s.id === P.style) ? P.style : 'teal', { silent: true, keepVals: true });
+  gui.controllersRecursive().forEach(c => c.updateDisplay());
+}
+const PRESETS = window.VH_LAB_PRESETS || {};
+const presetSel = { preset: '' };
+gui.add(presetSel, 'preset', ['', ...Object.keys(PRESETS)]).name('Load preset').onChange(k => { loadPreset(PRESETS[k]); toast(k); });
+// ?preset=<Name oder Teil davon> → Preset direkt beim Öffnen laden
+{
+  const q = new URLSearchParams(location.search).get('preset');
+  const key = q && (Object.keys(PRESETS).find(k => k === q) || Object.keys(PRESETS).find(k => k.toLowerCase().includes(q.toLowerCase())));
+  if (key) setTimeout(() => { loadPreset(PRESETS[key]); presetSel.preset = key; gui.controllersRecursive().forEach(c => c.updateDisplay()); toast(key); }, 0);
+}
+gui.add({ async paste() {
+  try { loadPreset(JSON.parse(await navigator.clipboard.readText())); toast('preset loaded'); } catch (e) { toast('not a valid preset'); }
+}}, 'paste').name('Preset ← Clipboard');
+fF.close(); fP.close(); fM.close(); f3.close(); fC.close(); fMu.close();
+if (MOBILE) gui.close();
+
+// ── Aurora-Qualität (nur Stil aurora): Stufe nach Gerät + Akku, eigener fps-Wächter stuft ab ─────
+// Handy: am Akku low, am Kabel mid (ohne Akku-API wie iOS: low) · Laptop am Akku mid · starker Rechner am Netz high.
+// ?aq=off|low|mid|high erzwingt eine Stufe (off = alter statischer Glow) · ?gpu=1 zeigt die GPU-Zeit je Frame.
+const AQ_NAMES = ['off', 'low', 'mid', 'high'];
+const AQ = { mode: 'auto', base: MOBILE ? 2 : ((navigator.hardwareConcurrency || 4) >= 8 ? 3 : 2), batt: MOBILE ? 1 : 3, dyn: 3,
+             frames: 0, lastR: 0, gap: false, fpsMax: 0, probe: null, lockUntil: 0, upAt: 0, gpuMs: 0 };
+{ const q = new URLSearchParams(location.search).get('aq'); if (AQ_NAMES.includes(q)) AQ.mode = q; }
+if (navigator.getBattery) navigator.getBattery().then(b => {
+  const f = () => { AQ.batt = b.charging ? 3 : b.level < 0.2 ? 1 : MOBILE ? 1 : 2; };
+  b.addEventListener('chargingchange', f); b.addEventListener('levelchange', f); f();
+}).catch(() => {});
+const aqTier = () => AQ.mode === 'auto' ? Math.max(1, Math.min(AQ.base, AQ.batt, AQ.dyn, T.aq)) : AQ_NAMES.indexOf(AQ.mode);
+fP.add(AQ, 'mode', ['auto', ...AQ_NAMES]).name('Aurora quality');
+{
+  // Frames zählen und die GPU-Zeit messen (eine Abfrage zugleich, kostet nichts Sichtbares), ohne die
+  // Render-Schleife anzufassen. GPU-ms + CPU-ms × fps = Grundlage der Akku-Anzeige (voice.html, LAB_PERF).
+  const gl = renderer.getContext();
+  const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+  const gpuHud = new URLSearchParams(location.search).has('gpu');
+  const render0 = renderer.render.bind(renderer);
+  let qy = null;
+  renderer.render = (s, c) => {
+    const t = performance.now();
+    if (t - AQ.lastR > 250) AQ.gap = true;   // Zeichnen pausierte (Embed verdeckt, Tab im Hintergrund)
+    // Aurora-Pegel glätten: Attack ~0,3 s, Release ~1,2 s (Sprache wabert statt zu flackern)
+    const gu = glowMat.uniforms, dt = Math.min(0.1, (t - AQ.lastR) / 1000);
+    for (const [k, src] of [['uLvS', U.uLevel.value], ['uBsS', U.uBass.value]]) {
+      const v = gu[k].value; gu[k].value = v + (src - v) * (1 - Math.exp(-dt / (src > v ? 0.3 : 1.2)));
+    }
+    AQ.lastR = t; AQ.frames++;
+    if (!ext) return render0(s, c);
+    if (qy && gl.getQueryParameter(qy, gl.QUERY_RESULT_AVAILABLE)) {
+      if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) { const ms = gl.getQueryParameter(qy, gl.QUERY_RESULT) / 1e6; AQ.gpuMs = AQ.gpuMs ? AQ.gpuMs + (ms - AQ.gpuMs) * 0.1 : ms; }
+      gl.deleteQuery(qy); qy = null;
+    }
+    if (qy) return render0(s, c);
+    qy = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, qy);
+    render0(s, c);
+    gl.endQuery(ext.TIME_ELAPSED_EXT);
+  };
+  // Wächter alle 2 s, nur solange aurora läuft: zu langsam → eine Stufe günstiger (Test: hilft es nicht,
+  // war es ein Deckel wie Chrome-Energiesparen → zurück); dauerhaft Luft → Probe eine Stufe hoch, bricht die
+  // Rate ein → zurück und 10 min Ruhe. Fenster mit Render-Pause zählen nicht.
+  const hud = document.createElement('span'); if (ext && gpuHud) document.getElementById('fps').after(hud);
+  let last = performance.now();
+  setInterval(() => {
+    const now = performance.now(), fps = AQ.frames * 1000 / (now - last); last = now; AQ.frames = 0;
+    const on = anim.aur && document.visibilityState === 'visible';
+    hud.textContent = on ? `aurora ${AQ_NAMES[aqTier()]}${AQ.gpuMs ? ` · gpu ${AQ.gpuMs.toFixed(1)} ms` : ''}` : '';
+    const gap = AQ.gap || now - AQ.lastR > 250; AQ.gap = false;
+    if (!on || AQ.mode !== 'auto' || gap) { AQ.probe = null; return; }
+    const nowS = now / 1000;
+    if (AQ.probe && AQ.probe.up) {                    // Hochstufen geprüft
+      if (fps < AQ.probe.fps * 0.9) { AQ.dyn = AQ.probe.aq; AQ.upAt = nowS + 600; }
+      AQ.probe = null; return;
+    }
+    AQ.fpsMax = Math.max(AQ.fpsMax * 0.99, fps);
+    if (AQ.probe) {
+      if (fps < AQ.probe.fps * 1.08) { AQ.dyn = AQ.probe.aq; AQ.fpsMax = fps; AQ.lockUntil = nowS + 60; }
+      else AQ.upAt = nowS + 120;
+      AQ.probe = null;
+    } else if (nowS > AQ.lockUntil && fps < AQ.fpsMax * 0.75 && aqTier() > 1) {
+      AQ.probe = { fps, aq: aqTier() }; AQ.dyn = AQ.probe.aq - 1;
+    } else if (fps > AQ.fpsMax * 0.93 && nowS > AQ.upAt && aqTier() < Math.min(AQ.base, AQ.batt)) {
+      AQ.probe = { fps, aq: aqTier(), up: true }; AQ.dyn = AQ.probe.aq + 1; AQ.upAt = nowS + 30;
+    }
+  }, 2000);
+}
+
+buildParticles();
+applyStyle(P.style, { silent: true });
+U.uLutMix.value = anim.lut; U.uMix.value = anim.mix;
+tickPalette(10);
+
+// ── Loop ───────────────────────────────────────────────────────────────────
+const clock = new THREE.Clock();
+const fpsEl = document.getElementById('fps');
+let frames = 0, fpsT = 0, musicMix = 0, fpsMax = 0, fpsProbe = null, fpsLockUntil = 0;
+let lastTick = 0;
+const LAB_PERF = { cpuMs: 0, fps: 0, n: 0, win: 0, winT: performance.now() };   // Akku-Anzeige: gemessene Last
+const mix01 = (a, b, x) => a + (b - a) * x;
+function tick() {
+  lastTick = performance.now();
+  showTick(lastTick);
+  const dtRaw = Math.min(0.05, clock.getDelta());
+  // Fokus (voice.html: Board/Log/Entscheidungen offen): Bewegung weich fast bis zum Stillstand
+  // Zen-Übergang genau 0,5 s (Produktentscheidung 18.10.: "ganz kurze transition"), weich an beiden Enden
+  const fNow = performance.now(), fDt = Math.min(0.5, (fNow - (focusT || fNow)) / 1000); focusT = fNow;   // Echtzeit: auch bei langsamen Bildern 0,5 s
+  focusP = Math.max(0, Math.min(1, focusP + (focusOn ? 1 : -1) * fDt / 0.5));
+  focusK = 1 - 0.875 * focusP * focusP * (3 - 2 * focusP);
+  const dt = dtRaw * focusK;
+  const fFree = Math.max(0, (focusK - 0.125) / 0.875), fAud = 0.01 + 0.99 * fFree;   // Arbeitsmodus (Inhabers Werte 17.10.): Tempo 12,5 %, Parallaxe aus, Stimme 1 %, Beat/Kick aus
+  U.uWork.value = 1 - fFree;
+  visTick();
+  U.uBandGain.value = P.bandGain * (0.5 + 0.5 * fFree); U.uAudioPush.value = P.audioPush * (0.5 + 0.5 * fFree);   // Arbeitsmodus: Frequenz-Reaktion + Ausschlag halb
+  simT += dt;
+  const t = simT;
+  sampleAudio(clock.elapsedTime, dtRaw);
+  musicMix += ((music ? 1 : 0) - musicMix) * (1 - Math.exp(-dtRaw * 3));
+  // Handy: Musik kommt übers Mic (leiser) → weniger Ruhe, mehr Ausschlag, sonst bleibt kaum Bewegung
+  const calm = (P.calm + (P.musicCalm - P.calm) * musicMix) * (MOBILE ? 0.55 : 1);
+  U.uCalm.value = calm;
+  if (MOBILE) U.uMusicPush.value = P.musicPush * 1.6;
+  U.uMusic.value = musicMix;
+  U.uBeat.value = A.beat * fFree;
+  U.uTime.value = t;
+  // Phasen integrieren: Tempo-Änderung wirkt ab jetzt, nicht rückwirkend über die ganze Laufzeit.
+  // Live-Muster: nur die Streuung friert ein → Muster dreht/rollt starr, verschmiert nicht.
+  const free = lutOn ? 0 : 1;
+  const flowNow = P.flow * (1 + A.level * 0.5 * (1 - calm * 0.85));
+  U.uFlowPh.value   += dt * flowNow;
+  U.uSpreadPh.value += dt * flowNow * 0.3 * free;
+  U.uTwistPh.value    += dt * P.twist * (lutOn && !P.patternTwist ? 0 : 1);
+  U.uTwistVarPh.value += dt * P.twist * 0.4 * free;
+  // Satelliten: im Musik-Modus Tempo nach BPM (120 BPM = satSpeed), sonst leicht mit der Lautstärke
+  const bpmOn = P.satBpm && music && FX.bpm && t - A.oLast < 4;
+  FX.bpmK += ((bpmOn ? FX.bpm / 120 : 1 + A.level * 0.8 * musicMix) - FX.bpmK) * (1 - Math.exp(-dtRaw * 1.5));
+  U.uSatPh.value += dt * P.satSpeed * FX.bpmK;
+  // Satelliten-Feder (Musik): ω 14, Dämpfung 0,35 → Wurf, Überschwingen, Zurückfallen; Zen/Fokus dämpft sie weg
+  { const n = performance.now(), d = Math.min(0.5, (n - (FX.satT || n)) / 1000); FX.satT = n; satTick(d); }   // Echtzeit: Rücklauf auch bei langsamen Bildern ~0,6 s
+  U.uSatKick.value = FX.satK * fFree; U.uSatKick0.value = FX.satK0 * fFree; U.uSatKick00.value = FX.satK00 * fFree; U.uSatN.value = FX.satN;
+  // helix/neon: Sprache ruhig (0,4 rad/s + Stimme), Musik zügiger; vorher t × Pegel → sprang und raste
+  U.uHelixPh.value += dt * (0.4 + musicMix * 1.0 + A.level * (0.8 + musicMix * 1.6));
+  U.uHelixPh.value += (dtRaw - dt) * 0.56;   // Zen/Fokus: Helix-Farben driften weiter (doppelt so schnell wie bisher 0,27 rad/s, Produktentscheidung 17.10.)
+  const dtCol = dt + (dtRaw - dt) * 0.125;   // Farbwechsel im Zen: 2 × Bewegungstempo
+  U.uColT.value += dtCol;
+  U.uRbPh.value += dtCol * 0.05 * (1 + A.level * musicMix);   // life: ~20 s pro Regenbogen-Durchlauf, mit Musik schneller
+  U.uLevel.value = A.level * fAud; U.uBass.value = A.bass * fAud; U.uHigh.value = A.high * fAud; U.uSpeak.value = A.speak * fAud;
+  // Music FX
+  FX.punch *= Math.exp(-dtRaw * 7);   // Reaktionen in Echtzeit, nur Bewegung (Phasen) läuft im Arbeitsmodus langsam
+  const fxK = musicMix * mix01(1, 0.6, calm);
+  const punch = P.fxPunch ? FX.punch * P.fxPunchAmt * fxK : 0;
+  U.uPunch.value = punch * fFree;
+  // Weniger Partikel = additiv dunkler → Helligkeit ausgleichen (Handy, adaptive Reduktion)
+  const lumK = Math.min(2, Math.sqrt(P.count / Math.max(1, drawN)) * (MOBILE ? 1.35 : 1)) * T.lum;   // T.lum: Stufen-Ausgleich (ultra 1)
+  lumS += (lumK - lumS) * (1 - Math.exp(-dtRaw * 1.2));   // Helligkeitsausgleich weich (Partikelzahl springt bei der fps-Regelung)
+  U.uExposure.value = P.exposure * lumS * sunK * (1 + punch * 0.35 * fFree);   // Arbeitsmodus: kein Kick-Aufhellen
+  // Handy: Punkte größer, Tiefenunschärfe halb (auf kleinem Schirm wirkt Bokeh verwaschen)
+  if (EMBED && Date.now() > sunNext) { sunK = sunFactor(); sunNext = Date.now() + 60000; }
+  U.uSize.value = P.size * (MOBILE ? 1.3 : 1) * sunK; glowMat.uniforms.uGlow.value = P.glow * sunK;
+  U.uDof.value = P.dof * (MOBILE ? 0.5 : 1) * (0.4 + 0.6 * fFree);   // Arbeitsmodus: Unschärfe 40 %
+  U.uEq.value += ((P.fxEq ? P.fxEqAmt * musicMix : 0) - U.uEq.value) * (1 - Math.exp(-dtRaw * 3));
+  if (!P.fxWave) U.uWaveAmp.value.set(0, 0, 0, 0);
+  const pupT = U.uPat.value === 9 && anim.pat ? (0.22 - A.level * musicMix * 0.45 - punch * 0.35) * P.rMinor : 0;
+  U.uPupil.value += (pupT - U.uPupil.value) * (1 - Math.exp(-dtRaw * (pupT < U.uPupil.value ? 9 : 2)));   // zieht schnell zu, öffnet langsam
+
+  mouse.sx += (mouse.x - mouse.sx) * 0.025;
+  mouse.sy += (mouse.y - mouse.sy) * 0.025;
+  const k = 1 - calm * 0.7;
+  rig.rotation.x = KIPP.x - P.tilt + Math.sin(t * 0.11) * 0.03 * k + mouse.sy * P.parallax * fFree;
+  rig.rotation.y = KIPP.y + Math.sin(t * 0.09) * 0.04 * k + mouse.sx * P.parallax * fFree;
+  rig.rotation.z = t * 0.006 + KIPP.z; U.uRigRot.value = t * 0.006;
+  rig.scale.setScalar(1 + A.bass * 0.008 * k + A.beat * musicMix * 0.012 * k);
+  tickPalette(dt);
+
+  if (embedFitFn) embedFitFn();
+  zoom += (zoomTarget - zoom) * (1 - Math.exp(-dtRaw * (EMBED ? 12 : 6)));
+  // Hochformat (Handy): Ring an der Breite statt an der Höhe einpassen
+  const fit = camera.aspect < 1 ? 0.95 / camera.aspect : 1;
+  // Atmen: im Musik-Modus 32 Beats je Zyklus (ohne BPM 16 s), kommt immer auf 1 zurück
+  FX.brPh += dt * (FX.bpm ? FX.bpm / 60 / 32 : 1 / 16);
+  const brT = P.fxBreath && music ? 1 + P.fxBreathAmt * 0.5 * (1 - Math.cos(FX.brPh * TWO_PI)) : 1;
+  FX.breath += (brT - FX.breath) * (1 - Math.exp(-dt * 2));
+  camera.position.copy(CAM0).multiplyScalar(fit * FX.breath / (zoom * (1 + U.uPunch.value * 0.045)));   // A: Kamera-Punch
+  camera.lookAt(0, 0, 0);
+  // Reingezoomt (Produktentscheidung 17.10., galaxy bei Zoom 4): Satelliten flogen außerhalb des Bildes.
+  // Bahn höchstens bis knapp vor die fernste Bildecke (Ebene des Rings), dann kreisen sie
+  // näher am Ring und werden kleiner; ohne Zoom bleibt alles wie bisher (uSatK = 1).
+  {
+    const ppw = innerHeight / 2 / (camera.position.length() * Math.tan(camera.fov * Math.PI / 360));   // px je Welteinheit
+    const rc = Math.hypot(innerWidth / 2, innerHeight / 2 + Math.abs(embedShift || 0));
+    const kT = Math.max(0.35, Math.min(1, 0.92 * rc / ppw / (P.rMajor + P.rMinor * 1.65)));
+    U.uSatK.value += (kT - U.uSatK.value) * (1 - Math.exp(-dtRaw * 4));
+  }
+  U.uFocus.value = P.focus * fit / zoom;   // Fokus wandert mit der Kamera
+
+  renderer.render(scene, camera);
+
+  frames++; fpsT += dtRaw;   // Echtzeit: dt ist im Fokus/Arbeitsmodus gedehnt (fps sonst 8× zu hoch → Probe pendelte, Ring blitzte)
+  if (fpsT > 1.0) {
+    const fps = frames / fpsT;
+    // Adaptive Qualität: zu langsam → weniger Partikel zeichnen; Luft → wieder mehr (Reihenfolge ist zufällig = gleichmäßig ausgedünnt)
+    if (document.visibilityState === 'visible') {
+      // Schwellen relativ zur besten gemessenen Rate: ein Deckel (Chrome-Energiesparen 30 fps,
+      // Akku-Modus) ist keine Überlast — sonst fiel der Ring auf dem M4 bis aufs Minimum.
+      // Test statt Annahme: bringt eine Reduktion keine Verbesserung, ist es ein Deckel
+      // (Chrome-Energiesparen 30 fps, Drosselung nach dem Start) → zurück auf volle Zahl, 60 s Ruhe.
+      fpsMax = Math.max(fpsMax * 0.995, fps);
+      const nowS = performance.now() / 1000;
+      if (fpsProbe) {
+        if (fps < fpsProbe.fps * 1.08) { drawN = fpsProbe.n; geo.setDrawRange(0, drawN); fpsMax = fps; fpsLockUntil = nowS + 60; }
+        fpsProbe = null;
+      } else if (nowS > fpsLockUntil && fps < fpsMax * 0.8 && drawN > 12000) {
+        fpsProbe = { fps, n: drawN };
+        drawN = Math.floor(drawN * 0.8); geo.setDrawRange(0, drawN);
+      } else if (fps > fpsMax * 0.93 && drawN < tierN()) { drawN = Math.min(tierN(), Math.ceil(drawN * 1.08)); geo.setDrawRange(0, drawN); }
+      // Automatik nur nach unten: 5 s am Stück unter 40 fps (nicht in den ersten 10 s nach Start/Wechsel,
+      // nicht in der Stufe mit eigenem 30er-Deckel) → eine Stufe tiefer; zurück nur per Klick (LAB_API.tier)
+      if (tierAutoOn && !focusOn && T.fps !== 30 && tier !== 'eco' && nowS > tierCalmUntil) {   // Zen-Deckel ist keine Überlast
+        tierSlowS = fps < 40 ? tierSlowS + 1 : 0;
+        if (tierSlowS >= 5) { setTier(TIER_ORDER[TIER_ORDER.indexOf(tier) + 1], true); tierAutoDown = true; }
+      }
+    }
+    fpsEl.textContent = `${Math.round(fps)} fps · ${(drawN/1000)|0}/${(P.count/1000)|0}k${MOBILE ? ' · mobile' : ''}`;
+    frames = 0; fpsT = 0;
+  }
+}
+// vh.visual (Datenkanal, PR 177 → Lab): Emotion weich überblenden, Form ein/halten/aus
+const VIS = { emo: { from: new THREE.Color(1, 1, 1), to: new THREE.Color(1, 1, 1), k0: 0, k1: 0, t0: -1e9 },
+  shape: { on: false, t0: 0, hold: 2500, k: 0, bottom: -1.5, cx: 0 } };
+const VIS_FRONT_MS = 900, VIS_SHAPE_IN = 450, VIS_SHAPE_OUT = 1200, VIS_SHAPE_SIZE = 6.4, VIS_SHAPE_Z = 1.6;
+const VIS_SHAPE_FRAC = 0.40, VIS_SHAPE_MAX = 40000;   // GPU: mehr Punkte = lesbarere Form, kostet nichts pro Frame
+function visTick() {
+  const now = performance.now(), e = VIS.emo;
+  let f = Math.max(0, Math.min(1, (now - e.t0) / VIS_FRONT_MS)); f = f * f * (3 - 2 * f);
+  U.uEmoCol.value.copy(e.from).lerp(e.to, f);
+  U.uEmoK.value = e.k0 + (e.k1 - e.k0) * f;
+  const s = VIS.shape;
+  if (!s.on) { U.uShapeK.value = 0; s.k = 0; return; }
+  const dt = now - s.t0;
+  let k = dt < VIS_SHAPE_IN ? dt / VIS_SHAPE_IN : dt < VIS_SHAPE_IN + s.hold ? 1 : Math.max(0, 1 - (dt - VIS_SHAPE_IN - s.hold) / VIS_SHAPE_OUT);
+  k = k * k * (3 - 2 * k);
+  if (k <= 0 && dt > VIS_SHAPE_IN) { s.on = false; k = 0; }
+  s.k = k; U.uShapeK.value = k;
+}
+// Emotion setzen: rgb [r,g,b] 0..1 (auf hellsten Kanal normiert) und Stärke k; null = zurück zur Grundfarbe
+function visEmotion(rgb, k) {
+  const e = VIS.emo, now = performance.now();
+  let f = Math.max(0, Math.min(1, (now - e.t0) / VIS_FRONT_MS)); f = f * f * (3 - 2 * f);
+  e.from.copy(U.uEmoCol.value); e.k0 = U.uEmoK.value;   // aus dem aktuellen Zwischenstand weiter
+  if (rgb) { const m = Math.max(0.08, rgb[0], rgb[1], rgb[2]); e.to.setRGB(rgb[0] / m, rgb[1] / m, rgb[2] / m); }
+  else e.to.copy(e.from);
+  if (e.k0 === 0) e.from.copy(e.to);                     // aus der Grundfarbe: nur die Stärke wächst
+  e.k1 = rgb ? Math.max(0, Math.min(0.6, +k || 0)) : 0;
+  e.t0 = now;
+}
+// Form setzen: pts = flache Liste [x0,y0,x1,y1,…] in 0..1 (y nach unten), Punkte entlang der Striche.
+// Gibt die Zahl der gewählten Partikel zurück (0 = nichts gezeichnet).
+function visShape(pts, holdMs) {
+  if (!points || !pts || pts.length < 4) return 0;
+  const n = Math.min(drawN || P.count, P.count), aS = geo.getAttribute('aShape'), arr = aS.array, aPa = geo.getAttribute('aP').array, h = geo.getAttribute('aHalo').array;
+  arr.fill(0);
+  const idx = [];
+  for (let i = 0; i < n; i++) if (h[i] < 0.5 && fract01(aPa[i * 4 + 3] * 7.7) < VIS_SHAPE_FRAC) idx.push(i);
+  if (idx.length > VIS_SHAPE_MAX) { const st = idx.length / VIS_SHAPE_MAX; for (let k = 0; k < VIS_SHAPE_MAX; k++) idx[k] = idx[(k * st) | 0]; idx.length = VIS_SHAPE_MAX; }
+  // Größe nach sichtbarem Ausschnitt (Zoom!): 55 % der sichtbaren Höhe in der Formebene
+  const dist = Math.max(1, camera.position.distanceTo(rig.position) - VIS_SHAPE_Z);
+  const S = Math.min(VIS_SHAPE_SIZE, 0.55 * 2 * dist * Math.tan(camera.fov * Math.PI / 360));
+  const m = pts.length >> 1, g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+  let maxY = 0, minX = 1, maxX = 0;
+  for (let k = 0; k < m; k++) { const y = pts[k * 2 + 1], x = pts[k * 2]; if (y > maxY) maxY = y; if (x < minX) minX = x; if (x > maxX) maxX = x; }
+  for (let k = 0; k < idx.length; k++) {
+    const i = idx[k], j = ((k * m / idx.length) | 0) * 2, sg = Math.random() < 0.18 ? 0.15 : 0.05;   // Schwarm: Kern + lockerer Saum
+    arr[i * 4]     = (pts[j] - 0.5) * S + g() * sg * S / VIS_SHAPE_SIZE;
+    arr[i * 4 + 1] = (0.5 - pts[j + 1]) * S + g() * sg * S / VIS_SHAPE_SIZE;
+    arr[i * 4 + 2] = VIS_SHAPE_Z + g() * 0.08;
+    arr[i * 4 + 3] = 1;
+  }
+  aS.needsUpdate = true;
+  const s = VIS.shape;
+  s.on = true; s.t0 = performance.now(); s.hold = Math.max(800, Math.min(8000, +holdMs || 2500));
+  s.bottom = (0.5 - maxY) * S; s.cx = ((minX + maxX) / 2 - 0.5) * S;
+  return idx.length;
+}
+const fract01 = (x) => x - Math.floor(x);
+// Bildschirmposition (px, iframe = fensterfüllend) knapp unter der Form, für die Beschriftung im Parent
+const visV = new THREE.Vector3();
+function visLabelPos() {
+  const s = VIS.shape;
+  if (!s.on || s.k <= 0) return { k: 0 };
+  rig.updateMatrixWorld();
+  const r = rig.rotation.z, c = Math.cos(r), sn = Math.sin(r), lx = s.cx, ly = s.bottom - 0.25;   // wie im Shader: aufrecht
+  visV.set(c * lx + sn * ly, -sn * lx + c * ly, VIS_SHAPE_Z).applyMatrix4(rig.matrixWorld).project(camera);
+  return { k: s.k, x: (visV.x + 1) / 2 * innerWidth, y: (1 - visV.y) / 2 * innerHeight };
+}
+let focusOn = false, focusK = 1, focusP = 0, focusT = 0, simT = 0;   // Fokus-Modus (LAB_API.focus)
+const ZEN_CAP_MS = 1000 / 30 - 4;   // Zen-Deckel 30 fps (-4: rAF-Raster nicht verfehlen)
+// Embed: nur rendern, wenn der Ring sichtbar ist (voice.html vhExpShouldRun: Seite sichtbar,
+// kein Transkript-Vollbild, nicht verdeckt/außerhalb). Sonst kein Draw, Nachprüfung alle 150 ms.
+function frame() {
+  if (EMBED) {
+    let run = true; try { run = !parent.vhExpShouldRun || parent.vhExpShouldRun(); } catch (_) {}
+    if (!run) { setTimeout(frame, 150); return; }
+  }
+  // Zen (Fokus, Produktentscheidung 18.10. Entscheidung #16): immer höchstens 30 Bilder/s, auch in Ultra — Bewegung läuft dort
+  // mit 12,5 %, die halbe Bildrate sieht man kaum, die Last halbiert sich
+  let cap = focusOn ? Math.max(capMs, ZEN_CAP_MS) : capMs;
+  if (EMBED) { try { const pc = parent.vhExpCapMs ? +parent.vhExpCapMs() || 0 : 0; if (pc > cap) cap = pc; } catch (_) {} }   // Handy B: 30/10 fps, Standbild
+  if (cap && performance.now() - lastTick < cap) {
+    // langer Deckel (Handy B Stille/Standbild): schlafen statt jedes Bild aufzuwachen
+    if (cap >= 90) setTimeout(() => requestAnimationFrame(frame), Math.min(1000, Math.max(16, cap - (performance.now() - lastTick))));
+    else requestAnimationFrame(frame);
+    return;
+  }
+  const t0 = performance.now();
+  tick();
+  const t1 = performance.now(), ms = t1 - t0;   // CPU-Zeit je Bild (Simulation + Render-Aufruf)
+  LAB_PERF.cpuMs = LAB_PERF.cpuMs ? LAB_PERF.cpuMs + (ms - LAB_PERF.cpuMs) * 0.05 : ms;
+  LAB_PERF.n++; LAB_PERF.win++;
+  if (t1 - LAB_PERF.winT > 1000) { LAB_PERF.fps = LAB_PERF.win * 1000 / (t1 - LAB_PERF.winT); LAB_PERF.win = 0; LAB_PERF.winT = t1; }
+  requestAnimationFrame(frame);
+}
+
+// Aufnahme-Taktgeber: verdecktes/Hintergrund-Fenster pausiert rAF → Video friert ein.
+// Worker-Timer werden nicht gedrosselt; springt nur ein, wenn rAF > 50 ms stockt.
+const recClock = new Worker(URL.createObjectURL(new Blob(
+  ['let id=0; onmessage=e=>{ clearInterval(id); if(e.data) id=setInterval(()=>postMessage(0),1000/60); };'],
+  { type: 'text/javascript' })));
+recClock.onmessage = () => { if (performance.now() - lastTick > 50) tick(); };
+// Embed: Zoom so nachführen, dass der Ring-Durchmesser dem klassischen Ring der Haupt-Seite entspricht
+let embedShift = 0, embedDbg = null, embedFitFn = null;   // Embed: Größe/Position pro Frame nachführen
+if (EMBED) {
+  const pA = new THREE.Vector3(), pB = new THREE.Vector3();
+  embedFitFn = () => {
+    let fit = null; try { fit = parent.vhExpFit && parent.vhExpFit(); } catch (_) {}
+    if (!fit || !fit.d) return;
+    // Ring-Mitte auf die freie Fläche der Haupt-Seite schieben (iframe ist fensterhoch)
+    const sh = Math.round((fit.cy ?? innerHeight / 2) - innerHeight / 2);
+    if (sh !== embedShift) { embedShift = sh; camera.setViewOffset(innerWidth, innerHeight, 0, -sh, innerWidth, innerHeight); camera.updateProjectionMatrix(); }
+    rig.updateMatrixWorld();
+    const R = P.rMajor + P.rMinor;
+    pA.set(R, 0, 0).applyMatrix4(rig.matrixWorld).project(camera);
+    pB.set(-R, 0, 0).applyMatrix4(rig.matrixWorld).project(camera);
+    // echter Abstand in px (der Ring dreht sich langsam um z: nur die x-Differenz wurde mit der Drehung falsch)
+    const dNow = Math.hypot((pA.x - pB.x) / 2 * innerWidth, (pA.y - pB.y) / 2 * innerHeight);
+    // Durchmesser ∝ Zoom → direkt aus dem AKTUELLEN Zoom rechnen (vorher Ziel × Verhältnis: schaukelte sich auf, Ring wanderte langsam)
+    embedDbg = { dNow: Math.round(dNow), want: Math.round(fit.d), zoom: +zoom.toFixed(3) };
+    const dRaw = dNow * FX.breath;   // Atmen + Punch nicht wegregeln: Atmen heraus-, Punch per Toleranz ignorieren
+    if (dRaw > 1 && Math.abs(dRaw - fit.d) / fit.d > 0.015) zoomTarget = Math.max(0.06, Math.min(ZMAX, zoom * fit.d / dRaw));
+  };
+}
+// API für die Haupt-Seite (Embed): Styles + Regler steuern, Nebenwirkungen laufen über die GUI-Controller
+const STYLE_ALIAS = { 'style:fur': 'style:giraffe', giraffe: 'style:giraffe' };   // umbenannt 18.10.: fur → giraffe
+const labCtrl = (k) => gui.controllersRecursive().find(c => c.object === P && c.property === k);
+const LAB_API = {
+  // Vorschau: echtes Render-Bild aus /lab/thumbs (aus dem Lab gerendert), sonst Live-Bild/Verlauf
+  styles: () => STYLES.filter(s => !s.hidden).map(s => ({ id: s.id, name: s.name, kind: s.kind,
+    img: '/lab/thumbs/' + s.id.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') + '.webp',
+    css: s.kind === 'proc' ? `linear-gradient(120deg,${s.proc.stops.join(',')})` : s.kind === 'pal' ? chipCss(s.key, LP[s.key]) : null })),
+  style: (id) => { id = STYLE_ALIAS[id] || id; if (id && STYLES.find(s => s.id === id)) applyStyle(id, { silent: true }); return P.style; },
+  step: (d) => { stepStyle(d); return P.style; },
+  // Embed: Maus/Finger kommt von der Haupt-Seite (iframe hat pointer-events:none) → Parallaxe
+  pointer: (x, y) => { mouse.x = x; mouse.y = y; },
+  get: (k) => P[k],
+  range: (k) => { const c = labCtrl(k); return c ? { min: c._min, max: c._max, step: c._step } : null; },
+  set: (k, v) => { const c = labCtrl(k); if (!c) return; c.setValue(v); if (c._onFinishChange) c._onFinishChange.call(c, v); },
+  focus: (on) => { if (!!on !== focusOn) { tierSlowS = 0; tierCalmUntil = performance.now() / 1000 + 10; fpsMax = 0; fpsProbe = null; } focusOn = !!on; return focusOn; },
+  emotion: (rgb, k) => visEmotion(rgb, k),   // vh.visual (voice.html)
+  shape: (pts, holdMs) => visShape(pts, holdMs),
+  shapeLabel: () => visLabelPos(),
+  visState: () => ({ emoK: +U.uEmoK.value.toFixed(3), emoCol: '#' + U.uEmoCol.value.getHexString(), shapeK: +U.uShapeK.value.toFixed(3), shapeOn: VIS.shape.on }),
+  def: (k) => P0[k],
+  // Leistungsstufe 'ultra' | 'mid' | 'eco' (voice.html Qualitätsleiste); ohne Argument: Zustand
+  tier: (name) => { if (name) setTier(name, false); return { tier, autoDown: tierAutoDown, drawN, max: tierN(), dpr: tierDpr(), capMs }; },
+  // Gemessene Last: CPU-ms (Bild), GPU-ms (Timer-Abfrage, 0 ohne Erweiterung), gezeichnete Bilder/s
+  perf: () => ({ cpuMs: LAB_PERF.cpuMs, gpuMs: AQ.gpuMs, gpu: !!renderer.getContext().getExtension('EXT_disjoint_timer_query_webgl2'), fps: LAB_PERF.fps, n: LAB_PERF.n }),
+  kipp: (x, y, z) => { KIPP.x = x; KIPP.y = y; KIPP.z = z; },   // voice.html Kippen (Handy): Gegenrotation im WebGL
+  bgHalf: (on) => { if (!!on !== bgHalf) { bgHalf = !!on; applyDpr(); } return { on: bgHalf, dpr: tierDpr() }; },   // voice.html Handy B
+  tierAuto: (on) => { tierAutoOn = !!on; return tierAutoOn; },   // Tests: Software-GPU ist langsam, Automatik sonst mitten in der Messung
+};
+window.__lab = { advance: (sec) => { simT += +sec || 0; return simT; },   // Tests: Zeit vorspulen (Ringdrehung)
+  get lastBeatAt() { return FX.lastBeatMs ? performance.timeOrigin + FX.lastBeatMs : 0; }, get focusK() { return focusK; }, beat: (k) => onBeat(simT, k === undefined ? 1 : k), get satK() { return FX.satK; }, get fpsCapMs() { return capMs; }, get zenCapMs() { return focusOn ? Math.max(capMs, ZEN_CAP_MS) : 0; }, get fitDbg() { return embedDbg; }, get beats() { return FX.beats; }, get bpm() { return [FX.bpm, FX.bpmK]; }, api: LAB_API, get zoom() { return [zoom, zoomTarget]; }, U, P, get aColB() { return aColB; }, get lutOn() { return lutOn; },   // Debug
+  settle() { tickPalette(10); U.uMix.value = anim.mix; renderer.render(scene, camera); } };
+requestAnimationFrame(frame);
+
+addEventListener('resize', () => {
+  embedShift = NaN;   // Embed: View-Offset mit neuer Fenstergröße neu setzen
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

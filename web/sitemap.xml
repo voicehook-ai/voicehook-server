@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Öffentliche, indexierbare Seiten. Nicht drin: noindex-Seiten (Impressum, Datenschutz), /aufladen
+     (Zahlungsseite, Stripe-Rückkehr), /login, /r/<slug> (Raum-Links). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://voicehook.ai/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://voicehook.ai/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voicehook.ai/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://voicehook.ai/"/>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/en</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://voicehook.ai/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voicehook.ai/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://voicehook.ai/"/>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/docs/mcp</loc>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/setup</loc>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/agent/SKILL.md</loc>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/agent/mcp/SKILL.md</loc>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/guides/talk-to-claude-code-by-voice</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voicehook.ai/guides/talk-to-claude-code-by-voice"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://voicehook.ai/anleitung/mit-claude-code-per-stimme-sprechen"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://voicehook.ai/guides/talk-to-claude-code-by-voice"/>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/anleitung/mit-claude-code-per-stimme-sprechen</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voicehook.ai/guides/talk-to-claude-code-by-voice"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://voicehook.ai/anleitung/mit-claude-code-per-stimme-sprechen"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://voicehook.ai/guides/talk-to-claude-code-by-voice"/>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/guides/let-your-agent-call-you</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voicehook.ai/guides/let-your-agent-call-you"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://voicehook.ai/anleitung/ki-ruft-dich-an"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://voicehook.ai/guides/let-your-agent-call-you"/>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/anleitung/ki-ruft-dich-an</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voicehook.ai/guides/let-your-agent-call-you"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://voicehook.ai/anleitung/ki-ruft-dich-an"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://voicehook.ai/guides/let-your-agent-call-you"/>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/guides/several-ai-agents-in-one-voice-call</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voicehook.ai/guides/several-ai-agents-in-one-voice-call"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://voicehook.ai/anleitung/mehrere-ki-agenten-in-einem-call"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://voicehook.ai/guides/several-ai-agents-in-one-voice-call"/>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/anleitung/mehrere-ki-agenten-in-einem-call</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voicehook.ai/guides/several-ai-agents-in-one-voice-call"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://voicehook.ai/anleitung/mehrere-ki-agenten-in-einem-call"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://voicehook.ai/guides/several-ai-agents-in-one-voice-call"/>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/guides/voice-tools-for-coding-agents-compared</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voicehook.ai/guides/voice-tools-for-coding-agents-compared"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://voicehook.ai/anleitung/sprach-werkzeuge-fuer-coding-agenten-im-vergleich"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://voicehook.ai/guides/voice-tools-for-coding-agents-compared"/>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/anleitung/sprach-werkzeuge-fuer-coding-agenten-im-vergleich</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voicehook.ai/guides/voice-tools-for-coding-agents-compared"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://voicehook.ai/anleitung/sprach-werkzeuge-fuer-coding-agenten-im-vergleich"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://voicehook.ai/guides/voice-tools-for-coding-agents-compared"/>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/guides/manage-multiple-coding-agents-compared</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voicehook.ai/guides/manage-multiple-coding-agents-compared"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://voicehook.ai/anleitung/mehrere-coding-agenten-steuern-im-vergleich"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://voicehook.ai/guides/manage-multiple-coding-agents-compared"/>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/anleitung/mehrere-coding-agenten-steuern-im-vergleich</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voicehook.ai/guides/manage-multiple-coding-agents-compared"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://voicehook.ai/anleitung/mehrere-coding-agenten-steuern-im-vergleich"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://voicehook.ai/guides/manage-multiple-coding-agents-compared"/>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/guides/keep-track-of-parallel-claude-code-sessions</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voicehook.ai/guides/keep-track-of-parallel-claude-code-sessions"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://voicehook.ai/anleitung/parallele-claude-code-sitzungen-im-blick-behalten"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://voicehook.ai/guides/keep-track-of-parallel-claude-code-sessions"/>
+  </url>
+  <url>
+    <loc>https://voicehook.ai/anleitung/parallele-claude-code-sitzungen-im-blick-behalten</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://voicehook.ai/guides/keep-track-of-parallel-claude-code-sessions"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://voicehook.ai/anleitung/parallele-claude-code-sitzungen-im-blick-behalten"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://voicehook.ai/guides/keep-track-of-parallel-claude-code-sessions"/>
+  </url>
+</urlset>

@@ -1,0 +1,60 @@
+[project]
+name = "voicehook"
+version = "4.0.0-dev"
+description = "voicehook: control room for coding agents. Talk with your agents."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "AGPL-3.0-only" }
+classifiers = ["License :: OSI Approved :: GNU Affero General Public License v3", "Private :: Do Not Upload"]
+authors = [{ name = "voicehook.ai" }]
+
+# runtime deps grow per PR; PR-4 wires Deepgram STT + Google Chirp TTS providers.
+dependencies = [
+  "fastapi>=0.115",
+  "pydantic>=2.7",
+  "uvicorn[standard]>=0.30",
+  "livekit-agents==1.8.11",
+  "livekit-plugins-deepgram==1.8.11",
+  "livekit-plugins-google==1.8.11",
+  "livekit-plugins-silero==1.8.11",
+  "num2words==0.5.14",  # Zahlen ausschreiben vor der eigenen Stimme (apps/agent/normalize_de.py)
+  "mcp==2.3.0",  # Remote-MCP /mcp (apps/agent/mcp_server.py), offizielles Python-SDK
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-asyncio>=0.23",
+  "pytest-xdist>=3.6",  # pytest -n auto
+  "ruff>=0.6",
+  "httpx>=0.27",  # fastapi.testclient depends on it
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["apps"]
+include = ["agent*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]  # line-length handled by formatter
+
+[tool.ruff.lint.per-file-ignores]
+"tests/e2e/*.py" = ["E741"]  # Standalone-E2E-Skript, `l` = Zeile
+
+[tool.ruff.lint.isort]
+known-first-party = ["agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["apps/agent/tests"]
+asyncio_mode = "auto"
+markers = [
+  "live_llm: braucht echtes Gemini (GOOGLE_API_KEY + VOICEHOOK_LIVE_LLM_TESTS=1), sonst übersprungen",
+]

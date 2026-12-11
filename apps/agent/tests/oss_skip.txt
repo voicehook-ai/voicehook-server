@@ -1,0 +1,32 @@
+# OSS-Kandidat: diese Tests prüfen Deploy-/Infra-Dateien (Caddyfile, deploy/, Mess-Skripte),
+# die nicht Teil dieses Repos sind. conftest.py überspringt sie mit Grund.
+test_cost_ledger.py::test_report_sums_per_day_mode_payer
+test_cost_ledger.py::test_report_eigene_stimme_und_gpu_leerlauf
+test_cost_ledger.py::test_report_missing_table_or_file
+test_account_page_api.py::test_konto_page_linked_from_account_popover_and_routed
+test_bridge.py::test_caddy_does_not_buffer_bridge_events
+test_artifact_redteam.py::test_caddy_log_redacts_card_signature
+test_artifact_redteam.py::test_caddy_caps_card_upload_body
+test_admin_funnel.py::test_caddy_marks_internal_browser_without_logging_cookie
+test_admin_funnel.py::test_caddy_routes_go_to_api
+test_docs_mcp_page.py::test_page_exists_and_is_routed
+test_besuchslernen.py::test_caddy_is_untouched_by_besuchslernen
+test_besuchslernen.py::test_deploy_knows_the_stage_switch
+test_besuchslernen.py::test_docs_table_matches_events
+test_en_page.py::test_caddy_routes_en
+test_kundenlernen.py::test_abnahme_units_never_send
+test_kundenlernen.py::test_optout_account_sends_nothing
+test_kundenlernen.py::test_docs_name_the_recheck_points
+test_kundenlernen.py::test_docs_table_matches_events
+test_review2.py::test_caddyfile_documents_trusted_proxies
+test_og_preview.py::test_www_redirects_to_apex
+test_mcp_server.py::test_mcp_route_is_proxied_like_api_by_caddy
+test_mobil_b_web.py::test_gate_counterprobe_switch
+test_mobil_b_web.py::test_gate_ring_on_without_switch
+test_mobil_b_web.py::test_ring_ausnahme_existiert_und_ist_die_einzige
+test_security_headers.py::test_csp_is_report_only_without_hashes
+test_security_headers.py::test_static_security_headers
+test_vorstart.py::test_kostenskript_zaehlt_nur_json_je_raum_und_tag
+test_vorstart.py::test_abschaltregel_ilka
+test_vorstart.py::test_kostenskript_echte_usage_und_trefferquote
+test_well_known_cards.py::test_caddy_serves_the_files_as_static_files

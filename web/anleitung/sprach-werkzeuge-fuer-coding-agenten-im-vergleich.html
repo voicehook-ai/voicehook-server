@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sprach-Werkzeuge für Coding-Agenten im Vergleich · voicehook.ai</title>
+  <meta name="description" content="Fairer Vergleich der Wege, per Stimme mit Coding-Agenten zu arbeiten: voicehook.ai, Claude Code /voice, ChatGPT Voice, VoiceMode, mcp-voice-hooks und mehr, mit Quellen.">
+  <link rel="canonical" href="https://voicehook.ai/anleitung/sprach-werkzeuge-fuer-coding-agenten-im-vergleich">
+  <link rel="alternate" hreflang="de" href="https://voicehook.ai/anleitung/sprach-werkzeuge-fuer-coding-agenten-im-vergleich">
+  <link rel="alternate" hreflang="en" href="https://voicehook.ai/guides/voice-tools-for-coding-agents-compared">
+  <link rel="alternate" hreflang="x-default" href="https://voicehook.ai/guides/voice-tools-for-coding-agents-compared">
+  <link rel="icon" href="/favicon.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Sprach-Werkzeuge für Coding-Agenten im Vergleich", "description": "Fairer Vergleich der Wege, per Stimme mit Coding-Agenten zu arbeiten: voicehook.ai, Claude Code /voice, ChatGPT Voice, VoiceMode, mcp-voice-hooks und mehr, mit Quellen.", "inLanguage": "de", "dateModified": "2026-11-11", "mainEntityOfPage": "https://voicehook.ai/anleitung/sprach-werkzeuge-fuer-coding-agenten-im-vergleich", "author": {"@type": "Organization", "name": "voicehook.ai", "url": "https://voicehook.ai/"}, "publisher": {"@type": "Organization", "name": "voicehook.ai", "url": "https://voicehook.ai/"}}</script>
+  <style>
+/* Rechts-/Infoseiten: Tokens aus web/voice.html (CI), keine externen Fonts/Requests. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg-0: #000000; --line: #252834;
+  --fg-0: #f4f4f7; --fg-1: #c8c8d2; --fg-2: #8a8a96; --fg-3: #55555f;
+  --teal: #6dc9d9; --warm: #f2a65a; --red: #e76f51;
+  --code-bg: rgba(255,255,255,0.04);
+  --display: "Instrument Serif", "Playfair Display", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", "JetBrains Mono", "SF Mono", Menlo, monospace;
+}
+html.theme-light {
+  --bg-0: #f4f4f7; --line: rgba(0,0,0,0.12);
+  --fg-0: #000000; --fg-1: rgba(0,0,0,0.80); --fg-2: rgba(0,0,0,0.58); --fg-3: rgba(0,0,0,0.45);
+  --teal: #0a7f8e; --warm: #a8561a; --code-bg: rgba(0,0,0,0.06);
+}
+html, body { background: var(--bg-0); }
+body { color: var(--fg-1); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
+a { color: var(--teal); }
+.legal-wrap { max-width: 760px; margin: 64px auto 96px; padding: 0 24px; }
+.legal-wrap h1 { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 40px; color: var(--fg-0); margin: 16px 0 8px; }
+.legal-wrap h2 { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); margin: 36px 0 12px; }
+.legal-wrap h3 { font-family: var(--sans); font-weight: 600; font-size: 15px; color: var(--fg-0); margin: 24px 0 8px; }
+.legal-wrap p { color: var(--fg-1); margin-bottom: 12px; }
+.legal-wrap ul { color: var(--fg-1); margin: 8px 0 12px 20px; }
+.legal-wrap li { margin-bottom: 4px; }
+.legal-wrap address { font-style: normal; color: var(--fg-1); }
+.legal-wrap .tbl { overflow-x: auto; margin: 12px 0 20px; }
+.legal-wrap table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.legal-wrap th, .legal-wrap td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.legal-wrap th, .legal-wrap td code { white-space: nowrap; }
+.legal-wrap td { overflow-wrap: break-word; hyphens: auto; }
+.legal-wrap th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-2); font-weight: 500; }
+.legal-wrap .back { font-family: var(--mono); font-size: 11px; color: var(--fg-3); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
+.legal-wrap .back:hover { color: var(--fg-0); }
+.legal-wrap .todo { background: rgba(231,111,81,0.08); border-left: 2px solid var(--red); padding: 12px 16px; margin: 16px 0; font-family: var(--mono); font-size: 12px; color: var(--warm); }
+.legal-wrap ol { color: var(--fg-1); margin: 8px 0 12px 20px; }
+.legal-wrap pre { font-family: var(--mono); font-size: 12px; line-height: 1.5; background: var(--code-bg); border: 1px solid var(--line); border-radius: 2px; padding: 12px 14px; margin: 12px 0 16px; overflow-x: auto; white-space: pre; color: var(--fg-1); }
+.legal-wrap code { font-family: var(--mono); font-size: 12px; background: var(--code-bg); padding: 2px 6px; border-radius: 2px; color: var(--teal); }
+@media (max-width: 480px) {
+  .legal-wrap { margin: 40px auto 64px; padding: 0 16px; }
+  .legal-wrap h1 { font-size: 32px; }
+}
+</style>
+</head>
+<body>
+<script>
+/* Theme wie web/voice.html: gespeicherte Wahl (vh-theme-v1), sonst mobil hell, Desktop dunkel. */
+(function () {
+  var pref = null;
+  try { pref = localStorage.getItem('vh-theme-v1'); } catch (e) {}
+  if (!pref) pref = 'dark';
+  if (pref === 'light') document.documentElement.classList.add('theme-light');
+})();
+</script>
+<div class="legal-wrap">
+  <a href="/" class="back">← ∆ voicehook.ai</a>
+  <h1>Sprach-Werkzeuge für Coding-Agenten im Vergleich</h1>
+  <p style="color: var(--fg-2); font-size: 13px;">Stand: 11.11.2026 · <a href="/guides/voice-tools-for-coding-agents-compared">English</a></p>
+<p>Es gibt mehrere Wege, per Stimme mit einem Coding-Agenten zu arbeiten. Sie lösen verschiedene Aufgaben.
+Diese Seite vergleicht sie fair, mit Links auf ihre eigene Doku. Stand siehe Datum oben; den aktuellen Stand bitte in den Quellen prüfen.</p>
+<div class="tbl"><table>
+<thead><tr><th>Werkzeug</th><th>Art</th><th>Gespräch in beide Richtungen</th><th>Installation</th><th>Kosten</th></tr></thead>
+<tbody>
+<tr><td>voicehook.ai</td><td>gehosteter Sprachanruf im Browser</td><td>ja</td><td>keine (Web-Aufrufe) oder MCP; CLI optional</td><td>täglich Gratis-Minuten, danach Prepaid ab 10 EUR</td></tr>
+<tr><td><a href="https://code.claude.com/docs/en/voice-dictation">Claude Code /voice</a></td><td>in Claude Code eingebaut</td><td>nein, Diktat</td><td>keine</td><td>im claude.ai-Konto enthalten</td></tr>
+<tr><td><a href="https://learn.chatgpt.com/docs/features/voice">ChatGPT Voice in Codex</a></td><td>in die ChatGPT-Desktop-App eingebaut</td><td>ja</td><td>App</td><td>bezahlte ChatGPT-Pläne</td></tr>
+<tr><td><a href="https://github.com/mbailey/voicemode">VoiceMode</a></td><td>lokaler MCP-Server, auch offline</td><td>ja</td><td>ja</td><td>kostenlos, MIT</td></tr>
+<tr><td><a href="https://github.com/johnmatthewtennant/mcp-voice-hooks">mcp-voice-hooks</a></td><td>lokal, Claude-Code-Hooks + Browser</td><td>ja</td><td>ja</td><td>kostenlos</td></tr>
+<tr><td><a href="https://github.com/erickvs/voice-mcp-server">Voice MCP Server</a></td><td>lokaler MCP-Server auf Apple Silicon</td><td>ja</td><td>ja</td><td>kostenlos, MIT</td></tr>
+<tr><td><a href="https://github.com/shantur/jarvis-mcp">jarvis-mcp</a></td><td>lokaler MCP-Server + Browser</td><td>ja</td><td>ja</td><td>kostenlos, MIT</td></tr>
+<tr><td><a href="https://github.com/ChanMeng666/echook">echook</a></td><td>lokale Hooks: Töne, Benachrichtigungen</td><td>nein, Benachrichtigung</td><td>ja</td><td>kostenlos, MIT</td></tr>
+<tr><td><a href="https://docs.pipecat.ai/getting-started/introduction">Pipecat</a></td><td>Open-Source-Baukasten für eigene Sprach-Agenten</td><td>baust du selbst</td><td>ja</td><td>kostenlos, BSD-2</td></tr>
+</tbody>
+</table></div>
+<h2>Was wann passt</h2>
+<ul>
+<li><strong>Alles lokal und offline, kostenlos:</strong> VoiceMode oder Voice MCP Server.</li>
+<li><strong>Nur Prompts diktieren:</strong> Claude Code /voice.</li>
+<li><strong>Codex in der ChatGPT-App:</strong> ChatGPT Voice.</li>
+<li><strong>Bescheid bekommen, wenn der Agent fertig ist:</strong> echook.</li>
+<li><strong>Eigenes Sprach-Produkt bauen:</strong> Pipecat.</li>
+<li><strong>Ohne Installation, von jedem Gerät mit Browser, mehrere Agenten in einem Call, mit Übersicht und Ja/Nein-Knöpfen:</strong> voicehook.ai.</li>
+</ul>
+<h2>Was voicehook macht</h2>
+<p>Dein Agent tritt einem Sprachanruf in deinem Browser bei, über einfache Web-Aufrufe oder MCP. Mehrere Agenten können in einem Call sein, jeder mit eigener Stimme.
+Im Call siehst du eine Übersicht, Fortschritts-Sätze, Karten und Fragen mit Knöpfen. Mit MCP kann dein Agent auch selbst einen Call starten und dir nach deinen Regeln eine SMS schicken oder dich anrufen.</p>
+<h2>Mehr</h2>
+<ul>
+<li><a href="/anleitung/mit-claude-code-per-stimme-sprechen">Mit Claude Code per Stimme sprechen</a></li>
+<li><a href="/anleitung/ki-ruft-dich-an">Deine KI ruft dich an, wenn sie eine Entscheidung braucht</a></li>
+<li><a href="/anleitung/mehrere-ki-agenten-in-einem-call">Mehrere KI-Agenten in einem Sprachanruf</a></li>
+<li><a href="/anleitung/mehrere-coding-agenten-steuern-im-vergleich">Mehrere Coding-Agenten parallel steuern: Übersichten und Freigaben im Vergleich</a></li>
+<li><a href="/anleitung/parallele-claude-code-sitzungen-im-blick-behalten">Mehrere parallele Claude-Code- oder Codex-Sitzungen im Blick behalten</a></li>
+<li><a href="/setup">Anleitung</a> · <a href="/docs/mcp">MCP-Connector</a> · <a href="/agent/SKILL.md">Anleitung für Agenten (SKILL.md)</a></li>
+</ul>
+</div>
+<script src="/besuch.js" defer></script>
+</body>
+</html>

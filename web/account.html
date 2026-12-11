@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath d=%22M20 4.5 37 35.5H3Z%22 fill=%22none%22 stroke=%22%236dc9d9%22 stroke-width=%223.5%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<title>voicehook · Konto &amp; Anrufe</title>
+<style>
+/* Kontoseite (Agent ruft mich an, Teil 1, Produktentscheidung 18.10.2026). Tokens + Theme wie web/aufladen.html / web/voice.html */
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+[hidden]{ display:none !important; }
+:root{
+  --vh-bg-0:#000000; --vh-fg-0:#f4f4f7; --vh-fg-2:#8a8a93; --vh-fg-3:#55555f;
+  --vh-teal:#6dc9d9; --vh-teal-glow:#a3eaf5; --vh-warm:#f2a65a; --vh-ok:#5fd39a;
+  --vh-mono:"Geist Mono","JetBrains Mono","SF Mono",Menlo,monospace;
+  --vh-btn-bg:rgba(0,0,0,.42); --vh-btn-bg-hover:rgba(0,0,0,.58);
+  --vh-btn-border:rgba(255,255,255,.10); --vh-btn-border-hov:rgba(255,255,255,.30);
+  --vh-btn-fg:rgba(255,255,255,.85); --vh-btn-fg-hov:#fff;
+  --vh-panel:rgba(255,255,255,.03); --vh-bg-glow:#0d1015; --vh-row:rgba(255,255,255,.06);
+  --vh-cta-fg:#000;
+}
+body.theme-light{
+  --vh-bg-0:#f4f4f7; --vh-fg-0:#0b0b0f; --vh-fg-2:#5c5c66; --vh-fg-3:#888892;
+  --vh-teal:#1f8fa3; --vh-teal-glow:#6dc9d9; --vh-warm:#b8641a; --vh-ok:#1f8a55;
+  --vh-btn-bg:rgba(255,255,255,.55); --vh-btn-bg-hover:rgba(255,255,255,.78);
+  --vh-btn-border:rgba(0,0,0,.10); --vh-btn-border-hov:rgba(0,0,0,.32);
+  --vh-btn-fg:rgba(0,0,0,.78); --vh-btn-fg-hov:#000;
+  --vh-panel:rgba(0,0,0,.03); --vh-bg-glow:#ffffff; --vh-row:rgba(0,0,0,.07);
+  --vh-cta-fg:#fff;
+}
+html{ min-height:100%; }
+body{
+  min-height:100vh; min-height:100dvh;
+  background:radial-gradient(ellipse at 50% 0%, var(--vh-bg-glow) 0%, var(--vh-bg-0) 70%) fixed, var(--vh-bg-0);
+  color:var(--vh-fg-0); font-family:var(--vh-mono); font-size:13px; line-height:1.5;
+  display:flex; flex-direction:column; align-items:center;
+  padding:calc(72px + env(safe-area-inset-top,0px)) 16px calc(72px + env(safe-area-inset-bottom,0px));  /* unten Platz für #vh-agents */
+}
+.brand{
+  position:absolute; top:calc(22px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%);
+  font-size:13px; letter-spacing:.02em; color:var(--vh-fg-0); font-weight:500; z-index:5; white-space:nowrap;
+  display:flex; align-items:center; padding-top:3px;
+}
+.brand a{ color:inherit; text-decoration:none; display:flex; align-items:center; }
+.vh-dlt{display:block;width:.75em;height:.75em;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linejoin:round;overflow:visible;}
+.brand a .tld{ white-space:pre; }
+/* Button zu voicehook Agents, fest unten rechts (Akzent dieser Seite: --vh-teal, wechselt nur Hell/Dunkel) */
+#vh-agents{ position:fixed; right:calc(14px + env(safe-area-inset-right,0px)); bottom:calc(14px + env(safe-area-inset-bottom,0px)); z-index:6;
+  display:inline-flex; align-items:center; height:34px; padding:0 14px; box-sizing:border-box; border-radius:17px;
+  border:1px solid var(--vh-teal); color:var(--vh-teal); background:var(--vh-btn-bg); font:inherit; font-size:12px; letter-spacing:.02em;
+  text-decoration:none; white-space:nowrap; transition:background .15s; }
+#vh-agents img{ width:18px; height:18px; margin-right:7px; flex:none; border-radius:4px; }
+#vh-agents:hover{ background:var(--vh-btn-bg-hover); }
+#vh-agents:focus-visible{ outline:2px solid var(--vh-teal); outline-offset:2px; }
+.brand .dlt{ color:var(--vh-teal); font-size:18px; line-height:1; display:inline-flex; margin-right:6px; font-weight:400; }
+.brand .tld,.brand .by{ color:var(--vh-fg-3); font-weight:400; } .brand .by{ margin:0 6px; }
+#btn-theme{
+  position:absolute; top:calc(14px + env(safe-area-inset-top,0px)); right:14px; width:38px; height:38px; z-index:6;
+  display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:50%;
+  background:var(--vh-btn-bg); border:1px solid var(--vh-btn-border); color:var(--vh-btn-fg);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .15s;
+}
+#btn-theme:hover{ background:var(--vh-btn-bg-hover); border-color:var(--vh-btn-border-hov); color:var(--vh-btn-fg-hov); }
+#btn-theme svg{ width:17px; height:17px; }
+
+.wrap{ width:100%; max-width:600px; display:flex; flex-direction:column; gap:18px; }
+h1{ font-size:14px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--vh-fg-2); text-align:center; margin-bottom:4px; }
+.panel{ border:1px solid var(--vh-btn-border); background:var(--vh-panel); border-radius:14px; padding:18px 16px; display:flex; flex-direction:column; gap:14px; min-width:0; }
+.panel > header{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+h2{ font-size:11px; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:var(--vh-fg-2); }
+.hint{ font-size:11.5px; color:var(--vh-fg-3); line-height:1.55; }
+.hint.warn{ color:var(--vh-warm); }
+.status{ font-size:11.5px; min-height:17px; color:var(--vh-fg-2); }
+.status.err{ color:var(--vh-warm); }
+.status.ok{ color:var(--vh-ok); }
+.status:empty{ min-height:0; margin-top:-14px; }  /* leer: keine Lücke im Panel (Panel-gap 14px) */
+.saved{ font-size:11.5px; color:var(--vh-fg-2); }
+.pill{ font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; padding:3px 9px; border-radius:999px; border:1px solid var(--vh-btn-border-hov); color:var(--vh-fg-2); white-space:nowrap; }
+.pill.ok{ border-color:var(--vh-ok); color:var(--vh-ok); }
+.pill.warn{ border-color:var(--vh-warm); color:var(--vh-warm); }
+
+.btn{
+  appearance:none; font:inherit; font-size:12.5px; min-height:44px; padding:0 16px; border-radius:10px; cursor:pointer;
+  background:transparent; color:var(--vh-fg-0); border:1px solid var(--vh-btn-border-hov); letter-spacing:.02em;
+  transition:background .12s, border-color .12s, filter .12s; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; text-decoration:none;
+}
+.btn:hover{ background:var(--vh-btn-bg-hover); }
+.btn.primary{ background:var(--vh-teal); color:var(--vh-cta-fg); border-color:var(--vh-teal); font-weight:600; }
+.btn.primary:hover{ filter:brightness(1.08); }
+.btn.small{ min-height:36px; padding:0 12px; font-size:11.5px; }
+.btn:disabled{ opacity:.42; cursor:not-allowed; filter:none; background:transparent; }
+.btn.primary:disabled{ background:var(--vh-teal); }
+.btn:focus-visible, input:focus-visible, .seg button:focus-visible{ outline:2px solid var(--vh-teal); outline-offset:2px; }
+
+input[type=text], input[type=tel], input[type=number], input[type=time], input[type=datetime-local]{
+  font-family:var(--vh-mono); font-size:16px; min-height:44px; padding:0 12px; border-radius:10px; min-width:0;
+  border:1px solid var(--vh-btn-border-hov); background:transparent; color:var(--vh-fg-0); color-scheme:dark;
+}
+body.theme-light input{ color-scheme:light; }
+.row{ display:flex; gap:8px; align-items:stretch; flex-wrap:wrap; }
+.row > input{ flex:1 1 140px; }
+.tel{ display:flex; flex:1 1 220px; min-width:0; border:1px solid var(--vh-btn-border-hov); border-radius:10px; overflow:hidden; }
+.tel span{ display:flex; align-items:center; padding:0 10px 0 12px; color:var(--vh-fg-2); font-size:15px; border-right:1px solid var(--vh-btn-border); }
+.tel input{ border:0; border-radius:0; flex:1 1 auto; width:100%; }
+.tel:focus-within{ outline:2px solid var(--vh-teal); outline-offset:2px; }
+.tel input:focus-visible{ outline:none; }
+.kv{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.kv .v{ font-size:14px; overflow-wrap:anywhere; min-width:0; }
+.lbl{ font-size:11px; color:var(--vh-fg-3); letter-spacing:.04em; }
+.field{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+
+/* Segment-Schalter Immer / Tagesbudget */
+.seg{ display:flex; border:1px solid var(--vh-btn-border-hov); border-radius:10px; padding:3px; gap:3px; }
+.seg button{ flex:1 1 0; appearance:none; font:inherit; font-size:12.5px; min-height:38px; border:0; border-radius:7px; background:transparent; color:var(--vh-fg-2); cursor:pointer; }
+.seg button[aria-pressed=true]{ background:var(--vh-teal); color:var(--vh-cta-fg); font-weight:600; }
+.stepper{ display:flex; align-items:center; gap:0; border:1px solid var(--vh-btn-border-hov); border-radius:10px; width:max-content; }
+.stepper button{ appearance:none; font:inherit; font-size:18px; width:44px; height:42px; border:0; background:transparent; color:var(--vh-fg-0); cursor:pointer; }
+.stepper button:disabled{ opacity:.3; cursor:not-allowed; }
+.stepper output{ min-width:40px; text-align:center; font-size:15px; font-weight:600; }
+.checks{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.check{ display:flex; align-items:center; gap:10px; min-height:44px; padding:0 12px; border:1px solid var(--vh-btn-border); border-radius:10px; cursor:pointer; user-select:none; font-size:12.5px; color:var(--vh-fg-2); }
+.check:has(input:checked){ border-color:var(--vh-teal); color:var(--vh-fg-0); }
+.check input{ width:16px; height:16px; accent-color:var(--vh-teal); flex:none; }
+.quiet{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.quiet input{ width:100%; }
+/* Ruhezeit (19.10.): eigener Kasten, damit von/bis nicht als Anrufzeit gelesen wird */
+.quiet-box{ border:1px solid var(--vh-btn-border); border-left:3px solid var(--vh-warm); border-radius:10px; padding:12px; gap:10px; }
+.quiet-box .q-h{ font-size:12.5px; font-weight:600; color:var(--vh-fg-0); letter-spacing:.02em; }
+.quiet-box .lbl{ color:var(--vh-fg-2); font-size:11.5px; }
+.quiet-sum{ font-size:12px; color:var(--vh-warm); }
+.quiet-box .quiet{ align-items:end; }   /* umbrechendes Label links: Zeitfelder bleiben auf einer Linie */
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+/* Termine */
+.list{ display:flex; flex-direction:column; }
+.list .item{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid var(--vh-row); }
+.list .item:first-child{ border-top:0; }
+.empty{ font-size:12px; color:var(--vh-fg-3); padding:6px 0; }
+
+/* Kostenlog: Tabelle, unter 560 px als Karten */
+.tbl{ width:100%; border-collapse:collapse; font-size:12px; }
+/* Summen "hätte gekostet" / bezahlt (19.10.) */
+.sums{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+.sum{ border:1px solid var(--vh-btn-border); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:3px; min-width:0; }
+.sum b{ font-size:15px; font-variant-numeric:tabular-nums; color:var(--vh-fg-0); }
+.sum .paid, .sum .meta{ font-size:11px; color:var(--vh-fg-2); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.tbl th{ text-align:left; font-weight:500; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--vh-fg-3); padding:0 8px 8px 0; white-space:nowrap; }
+.tbl td{ padding:9px 8px 9px 0; border-top:1px solid var(--vh-row); white-space:nowrap; }
+.tbl .num{ text-align:right; font-variant-numeric:tabular-nums; padding-right:0; }
+.tbl th.num{ padding-right:0; }
+.tbl tr.total td{ font-weight:600; }
+.sub-h{ font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--vh-fg-3); margin-top:4px; }
+
+.gate{ display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; padding:28px 16px; }
+.tagline{ margin-top:28px; font-size:11px; color:var(--vh-fg-3); letter-spacing:.04em; white-space:nowrap; }
+
+/* ---- Tabs + Kanban (K5, Plan docs/design/kanban-konto.md Abschnitt 18; Mockup kanban-konto-mockup.html A/D).
+   Farben nur aus diesem Theme: Akzent --vh-teal, Entscheidungen --vh-warm, Fertig --vh-ok (Produktentscheidung 23.10.),
+   verwaist --vh-stale (dieselbe Signalfarbe wie --vh-pan-stale der Call-Seite). */
+:root{ --vh-stale:#e5484d; }
+.wrap.wide{ max-width:1240px; }
+.tabs-wrap{ margin-bottom:18px; }
+.tabs-wrap .seg{ max-width:600px; width:100%; margin:0 auto; }
+.kb-bar{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.chips{ display:flex; gap:6px; flex-wrap:wrap; min-width:0; }
+.chip{ appearance:none; font:inherit; font-size:11.5px; min-height:36px; padding:0 12px; border-radius:999px; border:1px solid var(--vh-btn-border-hov); background:transparent; color:var(--vh-fg-2); cursor:pointer; display:inline-flex; align-items:center; gap:6px; max-width:100%; overflow-wrap:anywhere; text-align:left; }
+.chip[aria-pressed=true]{ border-color:var(--vh-teal); color:var(--vh-fg-0); }
+.chip.stale{ border-color:color-mix(in srgb, var(--vh-stale) 55%, transparent); }
+.chip:focus-visible, .kb-seg button:focus-visible, .kc button:focus-visible, .kc select:focus-visible, .kc a:focus-visible{ outline:2px solid var(--vh-teal); outline-offset:2px; }
+.kb-seg{ display:none; }
+.kb-banner{ display:none; }
+.kb-board{ display:grid; grid-template-columns:300px repeat(var(--kb-cols,3), minmax(0,1fr)); gap:12px; align-items:start; }
+.col{ border:1px solid color-mix(in srgb, var(--vh-teal) 25%, transparent); background:var(--vh-panel); border-radius:14px; padding:12px 10px 10px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+.col > header{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:0 4px; }
+.col h2{ color:var(--vh-teal); }
+.col .sub{ font-size:11px; color:var(--vh-fg-3); padding:0 4px; margin-top:-4px; }
+.col .n{ font-size:11px; color:var(--vh-fg-3); font-variant-numeric:tabular-nums; }
+.col.dec{ border-color:color-mix(in srgb, var(--vh-warm) 40%, transparent); background:color-mix(in srgb, var(--vh-warm) 6%, transparent); }
+.col.dec h2{ color:var(--vh-warm); }
+.col.fin{ border-color:color-mix(in srgb, var(--vh-ok) 40%, transparent); background:color-mix(in srgb, var(--vh-ok) 5%, transparent); }
+.col.fin h2{ color:var(--vh-ok); }
+.col .empty{ padding:4px; }
+.grp{ border:1px dashed var(--vh-btn-border-hov); border-radius:12px; padding:6px; display:flex; flex-direction:column; gap:8px; }
+.grp > summary{ cursor:pointer; font-size:11px; color:var(--vh-fg-2); padding:2px 4px; list-style-position:inside; }
+.grp[open] > summary{ margin-bottom:2px; }
+.kc{ border:1px solid var(--vh-btn-border); background:var(--vh-bg-0); border-radius:12px; padding:10px 11px; display:flex; flex-direction:column; gap:7px; min-width:0; scroll-margin:90px; }
+body:not(.theme-light) .kc{ background:rgba(14,16,22,.82); }
+.kc.hl{ border-color:var(--vh-teal); box-shadow:0 0 0 1px color-mix(in srgb, var(--vh-teal) 30%, transparent); }
+.kc.wait{ border-color:color-mix(in srgb, var(--vh-warm) 45%, transparent); }
+.kc.orph{ border-color:color-mix(in srgb, var(--vh-stale) 55%, transparent); }
+.kc.disc{ opacity:.6; }
+.kc.disc .kc-t{ text-decoration:line-through; text-decoration-color:var(--vh-fg-3); }
+.kc.done-card{ border-color:color-mix(in srgb, var(--vh-ok) 45%, transparent); background:color-mix(in srgb, var(--vh-ok) 8%, var(--vh-bg-0)); }
+.kc-hd{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.kc-hd .nr{ font-size:11px; color:var(--vh-fg-3); font-variant-numeric:tabular-nums; }
+.kc-t{ font-size:13px; line-height:1.45; color:var(--vh-fg-0); overflow-wrap:anywhere; }
+.mk{ font-size:10px; letter-spacing:.05em; text-transform:uppercase; padding:1px 8px; border-radius:999px; border:1px solid color-mix(in srgb, var(--vh-teal) 40%, transparent); color:var(--vh-teal); white-space:nowrap; line-height:16px; }
+button.mk{ appearance:none; font-family:inherit; background:transparent; cursor:pointer; }
+.mk.warm{ border-color:color-mix(in srgb, var(--vh-warm) 50%, transparent); color:var(--vh-warm); }
+.mk.stale{ border-color:var(--vh-stale); color:var(--vh-stale); }
+.mk.mute{ border-color:var(--vh-btn-border-hov); color:var(--vh-fg-2); }
+.mk.ok{ border-color:var(--vh-ok); color:var(--vh-ok); }
+.mk.okfill{ border-color:var(--vh-ok); background:var(--vh-ok); color:var(--vh-cta-fg); }
+.kc .kv{ display:grid; grid-template-columns:72px minmax(0,1fr); gap:3px 8px; font-size:11.5px; align-items:start; justify-content:stretch; }
+.kc .kv .k{ color:var(--vh-fg-3); }
+.kc .kv .v{ font-size:11.5px; color:var(--vh-fg-0); overflow-wrap:anywhere; }
+.kc .kv .v.dim{ color:var(--vh-fg-2); }
+.kc .kv .v.stale{ color:var(--vh-stale); }
+.kc .t{ color:var(--vh-fg-3); font-variant-numeric:tabular-nums; }
+.prf{ font-size:11.5px; display:flex; align-items:flex-start; gap:7px; color:var(--vh-fg-0); border:1px solid color-mix(in srgb, var(--vh-ok) 40%, transparent); border-radius:9px; padding:5px 9px; background:color-mix(in srgb, var(--vh-ok) 9%, transparent); overflow-wrap:anywhere; min-width:0; }
+.prf svg{ width:12px; height:12px; color:var(--vh-ok); flex:none; margin-top:3px; }
+.prf a{ color:inherit; }
+.prf .t{ margin-left:auto; padding-left:6px; white-space:nowrap; }
+.kc .more{ appearance:none; font:inherit; font-size:11.5px; background:transparent; border:0; color:var(--vh-fg-2); cursor:pointer; text-align:left; padding:6px 0; min-height:32px; display:inline-flex; align-items:center; gap:7px; }
+.kc .more::before{ content:""; width:0; height:0; border-left:5px solid currentColor; border-top:4px solid transparent; border-bottom:4px solid transparent; transition:transform .12s; }
+.kc .more[aria-expanded=true]::before{ transform:rotate(90deg); }
+.kc-more{ display:flex; flex-direction:column; gap:9px; min-width:0; }
+.wl{ font-size:12px; color:var(--vh-fg-0); border-left:2px solid var(--vh-warm); padding:5px 0 5px 10px; background:color-mix(in srgb, var(--vh-warm) 7%, transparent); border-radius:0 8px 8px 0; overflow-wrap:anywhere; }
+.wl small{ display:block; font-size:10.5px; color:var(--vh-fg-2); margin-top:3px; }
+.kc .sub-h{ margin-top:0; }
+.chk{ list-style:none; display:flex; flex-direction:column; gap:2px; }
+.chk label{ display:flex; gap:9px; align-items:flex-start; font-size:12px; min-height:36px; padding:6px 0; cursor:pointer; overflow-wrap:anywhere; }
+.chk input{ width:16px; height:16px; accent-color:var(--vh-teal); flex:none; margin-top:1px; }
+.chk .pf{ display:block; font-size:10.5px; color:var(--vh-fg-2); }
+.chk li.done span{ color:var(--vh-fg-2); }
+.hist{ display:flex; flex-direction:column; gap:3px; border-left:1px solid color-mix(in srgb, var(--vh-teal) 40%, transparent); padding-left:10px; font-size:11px; color:var(--vh-fg-2); overflow-wrap:anywhere; }
+.hist b{ color:var(--vh-fg-0); font-weight:500; font-variant-numeric:tabular-nums; }
+.acts{ display:flex; gap:6px; flex-wrap:wrap; }
+.acts .btn{ white-space:normal; text-align:center; }
+.btn.stale{ border-color:var(--vh-stale); }
+.btn.warm{ border-color:var(--vh-warm); }
+.btn.ok{ background:var(--vh-ok); border-color:var(--vh-ok); color:var(--vh-cta-fg); font-weight:600; }
+.btn svg{ width:13px; height:13px; margin-right:6px; flex:none; }
+.opts{ display:flex; gap:6px; flex-wrap:wrap; }
+.opts .btn{ flex:1 1 auto; white-space:normal; }
+.kc .sel{ display:flex; flex-direction:column; gap:4px; min-width:0; flex:1 1 150px; }
+.kc select{ font:inherit; font-size:16px; min-height:44px; padding:0 10px; border-radius:10px; border:1px solid var(--vh-btn-border-hov); background:var(--vh-bg-0); color:var(--vh-fg-0); min-width:0; width:100%; color-scheme:dark; }
+body.theme-light .kc select{ color-scheme:light; }
+.ev{ display:flex; gap:6px; flex-wrap:wrap; }
+.ev a, .ev span{ font-size:11px; border:1px solid color-mix(in srgb, var(--vh-ok) 35%, transparent); border-radius:7px; padding:2px 8px; color:var(--vh-fg-0); text-decoration:none; overflow-wrap:anywhere; }
+.hint a{ color:var(--vh-teal); }
+.kb-foot{ display:grid; grid-template-columns:1.2fr 1fr; gap:12px; align-items:start; }
+.key-new{ border:1px solid var(--vh-teal); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+.key-new code{ font-family:var(--vh-mono); font-size:12px; overflow-wrap:anywhere; user-select:all; }
+.list .item .meta{ font-size:11px; color:var(--vh-fg-3); }
+.list .item .who{ display:flex; flex-direction:column; min-width:0; overflow-wrap:anywhere; }
+@media (max-width:1100px){
+  .kb-board{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+}
+@media (max-width:767px){
+  .kb-seg{ display:flex; flex-wrap:wrap; }
+  .kb-seg button{ flex:1 1 calc(50% - 3px); min-width:0; white-space:normal; line-height:1.25; padding:4px 2px; }
+  .kb-seg button.w:not([aria-pressed=true]){ color:var(--vh-warm); }
+  .kb-banner{ display:flex; align-items:center; gap:10px; border:1px solid color-mix(in srgb, var(--vh-warm) 45%, transparent); background:color-mix(in srgb, var(--vh-warm) 7%, transparent); border-radius:10px; padding:8px 12px; font-size:12px; }
+  .kb-banner[hidden]{ display:none; }
+  .kb-banner .btn{ margin-left:auto; }
+  .kb-board{ grid-template-columns:minmax(0,1fr); }
+  .kb-board .col:not(.on){ display:none; }
+  .kb-foot{ grid-template-columns:minmax(0,1fr); }
+}
+@media (min-width:480px) and (max-width:767px){
+  .kb-seg button{ flex-basis:0; flex-grow:1; }
+}
+@media (max-width:560px){
+  .tbl thead{ display:none; }
+  .tbl, .tbl tbody, .tbl tr, .tbl td{ display:block; width:100%; }
+  .tbl tr{ border-top:1px solid var(--vh-row); padding:8px 0; display:grid; grid-template-columns:1fr auto; column-gap:10px; }
+  .tbl td{ border:0; padding:2px 0; white-space:normal; }
+  .tbl td[data-l]::before{ content:attr(data-l) " "; color:var(--vh-fg-3); font-size:10.5px; letter-spacing:.04em; }
+  .tbl td.num{ text-align:right; }
+  .tbl td.when{ grid-column:1 / -1; color:var(--vh-fg-2); font-size:11px; }
+}
+@media (max-width:400px){
+  .checks, .grid2{ grid-template-columns:1fr; }
+  .row > input, .row > .tel{ flex-basis:100%; }
+  #verify-box .row .btn{ flex:1 1 100%; white-space:normal; text-align:center; }
+  .quiet input{ padding:0 8px; }
+  .panel{ padding:16px 12px; }
+}
+</style>
+</head>
+<body>
+<script src="/konto-theme.js"></script>
+<div class="brand"><a href="/"><span class="dlt"><svg class="vh-dlt" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 4.5 37 35.5H3Z"/></svg></span><span>by</span><span class="tld"> voicehook</span></a><span class="by">·</span><span>Konto</span></div>
+<button id="btn-theme" type="button" aria-label="Hell oder dunkel" title="Hell oder dunkel"></button>
+<a id="vh-agents" href="https://agents.voicehook.ai" target="_blank" rel="noopener"><img src="/img/agents-icon.svg" alt="" width="18" height="18" aria-hidden="true">voicehook Agents ↗</a>
+
+<main class="wrap" id="view-link" hidden>
+  <div class="panel gate">
+    <h1>Dein Agent meldet sich</h1>
+    <p class="hint" id="link-hint">Gib die PIN aus der SMS ein, dann geht es zurück in den Call.</p>
+    <form class="row" id="link-form" novalidate>
+      <input id="link-pin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="4-stellige PIN" aria-label="PIN aus der SMS">
+      <button class="btn primary" type="submit" id="link-go">Zum Call</button>
+    </form>
+    <div class="status" id="link-msg" role="status" aria-live="polite"></div>
+  </div>
+</main>
+
+<main class="wrap" id="view-gate" hidden>
+  <div class="panel gate">
+    <h1>Konto &amp; Anrufe</h1>
+    <p class="hint">Melde dich an, um dein Konto, deine Telefonnummer und deine Kosten zu sehen.</p>
+    <a class="btn primary" id="gate-login" href="/login?next=%2Faccount">Anmelden</a>
+  </div>
+</main>
+
+<nav class="wrap tabs-wrap" id="konto-tabs" hidden aria-label="Kontobereiche">
+  <div class="seg" role="tablist">
+    <button type="button" role="tab" id="tab-konto" data-tab="konto" aria-controls="view-main" aria-pressed="true" aria-selected="true">Konto &amp; Anrufe</button>
+    <button type="button" role="tab" id="tab-kanban" data-tab="kanban" aria-controls="view-kanban" aria-pressed="false" aria-selected="false">Kanban</button>
+  </div>
+</nav>
+
+<main class="wrap" id="view-main" hidden>
+  <h1>Konto &amp; Anrufe</h1>
+
+  <section class="panel" id="sec-account" aria-labelledby="h-account">
+    <header><h2 id="h-account">Konto</h2></header>
+    <div class="kv">
+      <div class="field"><span class="lbl">E-Mail</span><span class="v" id="acct-email" aria-live="polite"></span></div>
+      <button class="btn small" id="email-toggle" type="button" aria-controls="acct-email">Anzeigen</button>
+    </div>
+    <div class="kv">
+      <div class="field"><span class="lbl">Guthaben</span><span class="v" id="acct-bal"></span></div>
+      <a class="btn small" href="/aufladen">Aufladen</a>
+    </div>
+  </section>
+
+  <section class="panel" id="sec-phone" aria-labelledby="h-phone">
+    <header><h2 id="h-phone">Telefonnummer</h2><span class="pill" id="phone-pill">keine Nummer</span></header>
+    <p class="hint">Unter dieser Nummer ruft dich dein Agent an. Nur deutsche Nummern (+49).</p>
+    <form class="row" id="phone-form" novalidate>
+      <label class="tel" for="phone-in"><span aria-hidden="true">+49</span><input id="phone-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="151 2345 6789" maxlength="20" aria-label="Telefonnummer ohne +49"></label>
+      <button class="btn" type="submit" id="phone-save">Speichern</button>
+    </form>
+    <div class="saved" id="phone-saved" hidden></div>
+    <div class="status" id="phone-msg" role="status" aria-live="polite"></div>
+    <div class="field" id="verify-box" hidden>
+      <div class="row">
+        <button class="btn primary" type="button" id="code-send" disabled>Code senden</button>
+        <button class="btn" type="button" id="code-call" disabled>SMS kommt nicht an? Bitte anrufen</button>
+      </div>
+      <p class="hint" id="verify-note">Bestätigung per SMS-Code kommt mit der Telefonie.</p>
+      <form class="row" id="code-form" novalidate hidden>
+        <input id="code-in" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-stelliger Code" aria-label="Bestätigungscode">
+        <button class="btn" type="submit">Bestätigen</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="panel" id="sec-prefs" aria-labelledby="h-prefs">
+    <header><h2 id="h-prefs">Anrufregeln</h2></header>
+    <form id="prefs-form" novalidate class="field" style="gap:16px">
+      <label class="check"><input type="checkbox" id="calls-enabled">Mein Agent darf mich anrufen</label>
+      <div class="field">
+        <span class="lbl" id="l-mode">Wann darf dein Agent anrufen?</span>
+        <div class="seg" role="group" aria-labelledby="l-mode">
+          <button type="button" data-mode="always" aria-pressed="true">Immer</button>
+          <button type="button" data-mode="daily_budget" aria-pressed="false">Mit Tagesbudget</button>
+        </div>
+      </div>
+      <div class="field" id="budget-field" hidden>
+        <label class="lbl" for="budget-in">Tagesbudget in Euro</label>
+        <input id="budget-in" type="number" inputmode="decimal" min="0.5" max="100" step="0.5" value="2">
+      </div>
+      <div class="field">
+        <span class="lbl" id="l-max">Anrufe pro Tag, höchstens</span>
+        <div class="stepper" role="group" aria-labelledby="l-max">
+          <button type="button" id="max-dec" aria-label="Weniger">&minus;</button>
+          <output id="max-out" aria-live="polite">3</output>
+          <button type="button" id="max-inc" aria-label="Mehr">+</button>
+        </div>
+      </div>
+      <fieldset class="field" style="border:0">
+        <legend class="lbl" style="margin-bottom:6px">Anlässe</legend>
+        <div class="checks" id="reasons">
+          <label class="check"><input type="checkbox" value="done">Aufgabe fertig</label>
+          <label class="check"><input type="checkbox" value="blocked">Agent hängt fest</label>
+          <label class="check"><input type="checkbox" value="decision">Entscheidung nötig</label>
+          <label class="check"><input type="checkbox" value="scheduled">Vereinbarter Termin</label>
+        </div>
+      </fieldset>
+      <div class="field quiet-box" id="quiet-box">
+        <span class="q-h">Ruhezeit</span>
+        <p class="hint">In dieser Zeit ruft dein Agent nicht an und schickt keine SMS.</p>
+        <div class="quiet">
+          <label class="field"><span class="lbl">Nicht anrufen zwischen</span><input id="quiet-from" type="time" value="21:00"></label>
+          <label class="field"><span class="lbl">und</span><input id="quiet-to" type="time" value="08:00"></label>
+        </div>
+        <div class="quiet-sum" id="quiet-sum" aria-live="polite"></div>
+      </div>
+      <p class="hint">Anrufe zahlst du nur aus deinem aufgeladenen Guthaben, nie aus den Gratis-Minuten.</p>
+      <div class="row"><button class="btn primary" type="submit" id="prefs-save">Regeln speichern</button></div>
+      <div class="status" id="prefs-msg" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section class="panel" id="sec-sched" aria-labelledby="h-sched">
+    <header><h2 id="h-sched">Termine</h2></header>
+    <p class="hint">Lege fest, wann dein Agent dich anrufen soll. Die Anrufe starten, sobald die Telefonie freigeschaltet ist.</p>
+    <div class="row" id="sched-quick" role="group" aria-label="Schnellwahl">
+      <button class="btn small" type="button" data-in="5">In 5 min</button>
+      <button class="btn small" type="button" data-in="30">In 30 min</button>
+      <button class="btn small" type="button" data-in="60">In 1 h</button>
+    </div>
+    <form class="row" id="sched-form" novalidate>
+      <input id="sched-in" type="datetime-local" aria-label="Datum und Uhrzeit">
+      <button class="btn" type="submit">Hinzufügen</button>
+    </form>
+    <div class="saved" id="sched-preview" aria-live="polite"></div>
+    <div class="status" id="sched-msg" role="status" aria-live="polite"></div>
+    <div class="list" id="sched-list"></div>
+  </section>
+
+  <section class="panel" id="sec-costs" aria-labelledby="h-costs">
+    <header><h2 id="h-costs">Kostenlog</h2></header>
+    <p class="hint">Jeder Call mit Gesprächs- und Telefonkosten, neueste zuerst.</p>
+    <div class="sums" id="cost-sums" hidden>
+      <div class="sum" data-k="today"><span class="lbl">Heute</span><b class="would"></b><span class="paid"></span><span class="meta"></span></div>
+      <div class="sum" data-k="7d"><span class="lbl">7 Tage</span><b class="would"></b><span class="paid"></span><span class="meta"></span></div>
+      <div class="sum" data-k="30d"><span class="lbl">30 Tage</span><b class="would"></b><span class="paid"></span><span class="meta"></span></div>
+    </div>
+    <p class="hint" id="cost-sums-hint" hidden>Großer Betrag: so viel hätten die Calls zum Kundenpreis gekostet. Darunter: was tatsächlich von deinem Guthaben abgebucht wurde.</p>
+    <p class="hint warn" id="cost-exempt" hidden>Dein Konto ist freigestellt: Abgebucht wurde nichts.</p>
+    <table class="tbl" id="costs-tbl">
+      <thead><tr><th>Datum</th><th>Art</th><th class="num">Dauer</th><th class="num">Gespräch</th><th class="num">Telefon</th><th class="num">Summe</th><th class="num">Bezahlt</th></tr></thead>
+      <tbody id="costs-body"></tbody>
+    </table>
+    <div class="empty" id="costs-empty" hidden>Noch keine Calls.</div>
+    <div id="phone-log" hidden>
+      <div class="sub-h">Anrufversuche</div>
+      <table class="tbl">
+        <thead><tr><th>Datum</th><th>Anlass</th><th>Ergebnis</th><th class="num">Gespräch</th><th class="num">Kosten</th></tr></thead>
+        <tbody id="phone-body"></tbody>
+      </table>
+    </div>
+    <div class="row"><button class="btn small" type="button" id="costs-more" hidden>Mehr laden</button></div>
+  </section>
+</main>
+
+<main class="wrap wide" id="view-kanban" hidden aria-labelledby="tab-kanban">
+  <h1>Kanban</h1>
+  <div class="kb-bar">
+    <div class="chips" id="kb-chips" role="group" aria-label="Filter"></div>
+    <button class="btn small" type="button" id="kb-reload">Aktualisieren</button>
+  </div>
+  <div class="row" id="kb-agent-del" hidden></div>
+  <div class="seg kb-seg" id="kb-seg" role="group" aria-label="Spalte"></div>
+  <div class="kb-banner" id="kb-banner" hidden></div>
+  <div class="status" id="kb-msg" role="status" aria-live="polite"></div>
+  <div class="kb-board" id="kb-board"></div>
+  <div class="kb-foot">
+    <section class="panel" id="sec-keys" aria-labelledby="h-keys" hidden>
+      <header><h2 id="h-keys">Agenten-Schlüssel</h2></header>
+      <p class="hint" id="keys-hint"></p>
+      <form class="row" id="key-form" novalidate>
+        <input id="key-label" type="text" maxlength="60" autocomplete="off" aria-label="Name des Agenten">
+        <button class="btn" type="submit" id="key-create">Schlüssel erzeugen</button>
+      </form>
+      <div class="key-new" id="key-new" hidden></div>
+      <div class="status" id="key-msg" role="status" aria-live="polite"></div>
+      <div class="list" id="key-list"></div>
+    </section>
+    <section class="panel" id="sec-kb-privacy" aria-labelledby="h-kb-privacy">
+      <header><h2 id="h-kb-privacy">Gespeichert im Konto</h2></header>
+      <p class="hint" id="kb-privacy"></p>
+      <div class="row"><button class="btn small" type="button" id="kb-del-all">Alle Karten löschen</button></div>
+      <div class="status" id="kb-del-msg" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+
+<div class="tagline">Talk with your agents</div>
+<script src="/konto.js"></script>
+<script src="/konto-vocab.js"></script>
+<script src="/konto-devices.js"></script>
+<script src="/konto-roster.js"></script>
+<script src="/konto-abilities.js"></script>
+<script src="/konto-delta.js"></script>
+<script src="/konto-board.js"></script>
+<script src="/besuch.js" defer></script>
+</body>
+</html>

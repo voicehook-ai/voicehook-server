@@ -1,0 +1,152 @@
+/* Konto-Kanban im Call (K4, kanban.js): Panel im Muster der anderen (.vh-opp-pan, Kopf .vh-opp-hd), nur
+   vorhandene Tokens (--vh-pan-acc = Stilfarbe, --vh-warm für "wartet auf dich", --vh-pan-stale für verwaist).
+   Fertig ist grün (Produktentscheidung 23.10.): das Grün des bestehenden Themes (--vh-ok der Kontoseite, hell abgedunkelt).
+   Spalten behalten ihre Mindestbreite und scrollen waagerecht, Karten je Spalte senkrecht; Titel brechen um,
+   nichts wird abgeschnitten (kein ellipsis). Ort und Größe des Panels bestimmen voice.html, dock.js, tiles.js. */
+body { --vh-kb-ok: var(--vh-ok, #5fd39a); }
+body.theme-light { --vh-kb-ok: var(--vh-ok, #1f8a55); }
+
+#btn-vh-kanban { right: 458px; }   /* links neben "Mitschrift ein/aus" (418) */
+@media (max-width: 640px) { html:not(.vh-phone) #btn-vh-kanban { right: 152px; } }
+#btn-vh-kanban svg rect { fill: none; }
+.vh-kb-bn { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 999px; background: var(--vh-warm); color: var(--vh-bg-0); font: 600 10px/16px ui-monospace, Menlo, monospace;
+  text-align: center; pointer-events: none; }
+.vh-kb-bn[hidden] { display: none; }
+.vh-kb-cnt { margin-left: 6px; letter-spacing: 0; text-transform: none; opacity: .75; }
+.vh-kb-cnt[hidden] { display: none; }
+
+/* Panel: feste Höhe (groß, gedockt, Raster, Handy-Sheet) -> Spalten scrollen innen; sonst wächst es mit */
+#vh-opp-kanban { display: flex; flex-direction: column; }
+#vh-opp-kanban[hidden] { display: none; }
+#vh-opp-kanban > .vh-opp-hd { flex: none; }
+#vh-opp-kanban > .vh-opp-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+html:not(.vh-phone) #vh-opp-kanban.vh-pan-max, html.vh-dock #vh-opp-kanban, html.vh-tiles #vh-opp-kanban, html.vh-phone #vh-opp-kanban { overflow: hidden; }
+html:not(.vh-phone) #vh-opp-kanban.vh-pan-min > .vh-opp-body { display: none; }
+
+.vh-kb { display: flex; gap: 8px; flex: 1 1 auto; min-height: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  align-items: stretch; padding-bottom: 2px; }
+.vh-kb-col { flex: 1 0 212px; min-width: 212px; display: flex; flex-direction: column; gap: 6px; min-height: 0; box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--vh-pan-acc) 25%, transparent); border-radius: 9px; padding: 7px;
+  background: rgba(255,255,255,.02); }
+body.theme-light .vh-kb-col { background: rgba(0,0,0,.02); }
+.vh-kb-col > header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 2px; flex: none; }
+.vh-kb-col h3 { margin: 0; font-size: 9.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--vh-pan-acc); overflow-wrap: anywhere; }
+.vh-kb-n { font-size: 10px; opacity: .55; font-variant-numeric: tabular-nums; }
+.vh-kb-colsub { font-size: 9.5px; opacity: .6; padding: 0 2px; margin-top: -4px; flex: none; overflow-wrap: anywhere; }
+/* waagerechter Wheel-/Wisch-Zug über einer Karte muss ans Board durchgereicht werden (contain schluckte ihn); nur senkrecht bleibt contain */
+.vh-kb-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; overscroll-behavior-x: auto; display: flex; flex-direction: column; gap: 6px; }
+/* Keine sichtbaren Scrollbalken im Kanban und an den darin eingebetteten Entscheidungen (Produktentscheidung 08.12.: "wollte
+   die ausdrücklich nicht"). Die Regel in voice.html (:is(.vh-opp-pan, …)) erfasst nur das Fenster selbst, nicht
+   diese zwei eigenen Scroll-Flächen; mit mehr Karten, als in eine Spalte passen, erschienen hier Balken.
+   Scrollen per Rad, Wischen und Tastatur bleibt. */
+.vh-kb, .vh-kb-list { scrollbar-width: none; -ms-overflow-style: none; }
+.vh-kb::-webkit-scrollbar, .vh-kb-list::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.vh-kb-empty { font-size: 10px; opacity: .45; padding: 2px; }
+.vh-kb-none { font-size: 11px; opacity: .6; margin: 0 0 8px; flex: none; }
+/* Offene Entscheidungen: warm wie im Mockup */
+.vh-kb-dec-col { border-color: color-mix(in srgb, var(--vh-warm) 40%, transparent); background: color-mix(in srgb, var(--vh-warm) 7%, transparent); }
+.vh-kb-dec-col h3 { color: var(--vh-warm); }
+/* Fertig: Theme-Grün */
+.vh-kb-fin-col { border-color: color-mix(in srgb, var(--vh-kb-ok) 40%, transparent); background: color-mix(in srgb, var(--vh-kb-ok) 6%, transparent); }
+.vh-kb-fin-col h3 { color: var(--vh-kb-ok); }
+
+/* Karte */
+.vh-kb-card { flex: none; border: 1px solid var(--vh-btn-border); border-radius: 8px; padding: 6px 8px; background: rgba(0,0,0,.28);
+  display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+body.theme-light .vh-kb-card { background: rgba(255,255,255,.62); }
+/* Karten außerhalb des Bilds nicht layouten und nicht malen (Produktentscheidung 08.12.: Wechsel auf Kanban hängt bei vollem Board);
+   auto merkt sich die echte Höhe, sobald die Karte einmal zu sehen war. Nur in den Spalten, nie die große Ansicht. */
+.vh-kb-list > .vh-kb-card { content-visibility: auto; contain-intrinsic-size: auto 96px; }
+/* Klick öffnet die Karte groß (Lightbox #vh-lb, wie Karten aus show); dort lesbar größer, alles aufgeklappt */
+#vh-opp-kanban .vh-kb-card { cursor: pointer; }
+.vh-kb-card.vh-kb-full { zoom: 1.35; border: 0; background: transparent; padding: 0; }
+.vh-kb-full ul { list-style: none; padding-left: 0; margin: 0; }
+.vh-kb-card.wait { border-color: color-mix(in srgb, var(--vh-warm) 40%, transparent); }
+.vh-kb-card.fin { border-color: color-mix(in srgb, var(--vh-kb-ok) 35%, transparent); }
+.vh-kb-card.orph { border-color: color-mix(in srgb, var(--vh-pan-stale) 50%, transparent); }
+.vh-kb-card.disc { opacity: .55; }
+.vh-kb-card.disc .vh-kb-t { text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.vh-kb-ch { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 9.5px; color: var(--vh-btn-fg); }
+.vh-kb-nr { opacity: .6; font-variant-numeric: tabular-nums; }
+.vh-kb-r { margin-left: auto; opacity: .6; font-variant-numeric: tabular-nums; }
+.vh-kb-t { font-size: 11px; line-height: 1.38; color: var(--vh-btn-fg-hov); overflow-wrap: anywhere; }
+.vh-kb-m { font-size: 10px; line-height: 1.4; color: var(--vh-btn-fg); overflow-wrap: anywhere; }
+.vh-kb-dim { opacity: .75; }
+.vh-kb-tm { opacity: .55; font-variant-numeric: tabular-nums; }
+.vh-kb-who { color: var(--vh-btn-fg-hov); }
+.vh-kb-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--vh-pan-acc); margin-right: 5px; vertical-align: 1px; }
+.vh-kb-who.stale, .vh-kb-stale { color: var(--vh-pan-stale); }
+.vh-kb-who.stale .vh-kb-dot { background: none; border: 1px solid var(--vh-pan-stale); box-sizing: border-box; }
+.vh-kb-warm { color: var(--vh-warm); }
+.vh-kb-ok { color: var(--vh-kb-ok); }
+/* Markierungen: kleine Pillen wie "automatisch erkannt" im Decision Board */
+.vh-kb-mk { display: inline-block; padding: 0 6px; border: 1px solid color-mix(in srgb, var(--vh-pan-acc) 50%, transparent); border-radius: 999px;
+  font-size: 8.5px; line-height: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--vh-pan-acc); white-space: nowrap; }
+.vh-kb-mk.mk-verwaist { border-color: color-mix(in srgb, var(--vh-pan-stale) 70%, transparent); color: var(--vh-pan-stale); }
+.vh-kb-mk.mk-verworfen { border-color: var(--vh-btn-border-hov); color: var(--vh-btn-fg); }
+.vh-kb-mk.mk-auto, .vh-kb-mk.mk-ohne_link { border-style: dashed; }
+.vh-kb-mk.mk-pts { text-transform: none; letter-spacing: 0; }
+.vh-kb-mk.mk-done { border-color: color-mix(in srgb, var(--vh-kb-ok) 60%, transparent); color: var(--vh-kb-ok); }
+html.vh-phone .vh-kb-mk { font-size: 10px; line-height: 16px; }
+/* Beleg */
+.vh-kb-prf { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; font-size: 10px; padding: 2px 7px; border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--vh-kb-ok) 35%, transparent); background: color-mix(in srgb, var(--vh-kb-ok) 10%, transparent); }
+.vh-kb-prf .vh-kb-k { color: var(--vh-kb-ok); }
+.vh-kb-prf .vh-kb-v { color: var(--vh-btn-fg-hov); overflow-wrap: anywhere; min-width: 0; }
+.vh-kb-prf a.vh-kb-v { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--vh-kb-ok) 60%, transparent); }
+.vh-kb-prf .vh-kb-tm { margin-left: auto; }
+/* Knöpfe: Entscheidung öffnen, Abschluss-Karte, Aufklappen */
+.vh-kb-btn, .vh-kb-link { appearance: none; align-self: flex-start; font: inherit; font-size: 10px; line-height: 1.3; min-height: 24px; padding: 3px 8px;
+  border-radius: 6px; border: 1px solid var(--vh-btn-border); background: var(--vh-btn-bg); color: var(--vh-btn-fg); cursor: pointer; text-align: left;
+  overflow-wrap: anywhere; max-width: 100%; }
+.vh-kb-btn { border-color: color-mix(in srgb, var(--vh-pan-acc) 55%, transparent); color: var(--vh-pan-acc); }
+.vh-kb-btn:hover, .vh-kb-link:hover { background: var(--vh-btn-bg-hover); color: var(--vh-btn-fg-hov); }
+.vh-kb-link { border-color: color-mix(in srgb, var(--vh-kb-ok) 40%, transparent); }
+.vh-kb-btn:focus-visible, .vh-kb-link:focus-visible, .vh-kb-tg:focus-visible, .vh-kb-gh:focus-visible { outline: 2px solid var(--vh-pan-acc); outline-offset: 1px; }
+.vh-kb-tgs { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.vh-kb-tg, .vh-kb-gh { appearance: none; display: inline-flex; align-items: center; gap: 3px; font: inherit; font-size: 10px; min-height: 24px; padding: 0 2px;
+  border: 0; background: none; color: var(--vh-btn-fg); cursor: pointer; opacity: .8; }
+.vh-kb-tg:hover, .vh-kb-gh:hover, .vh-kb-tg.on, .vh-kb-gh.on { color: var(--vh-pan-acc); opacity: 1; }
+.vh-kb-tg svg, .vh-kb-gh svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.vh-kb-tg.on svg, .vh-kb-gh.on svg { transform: rotate(90deg); }
+html.vh-phone .vh-kb-tg, html.vh-phone .vh-kb-gh, html.vh-phone .vh-kb-btn, html.vh-phone .vh-kb-link { min-height: 40px; font-size: 11px; }
+/* Wortlaut, Verlauf, Punkte */
+.vh-kb-src { margin: 2px 0 0; padding: 4px 8px; border-left: 2px solid color-mix(in srgb, var(--vh-warm) 60%, transparent);
+  background: color-mix(in srgb, var(--vh-warm) 7%, transparent); font-size: 10.5px; line-height: 1.45; }
+.vh-kb-qt { color: var(--vh-btn-fg-hov); overflow-wrap: anywhere; white-space: pre-wrap; }
+.vh-kb-det { margin: 2px 0 0; padding: 2px 0 2px 8px; border-left: 2px solid color-mix(in srgb, var(--vh-pan-acc) 35%, transparent); font-size: 10px; }
+.vh-kb-sub { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--vh-pan-acc); margin: 2px 0 1px; }
+#vh-opp-kanban ul.vh-kb-hist, .vh-kb-full ul.vh-kb-hist { margin: 2px 0 0; }
+#vh-opp-kanban ul.vh-kb-hist li, .vh-kb-full ul.vh-kb-hist li { padding-left: 0; display: flex; flex-wrap: wrap; gap: 0 6px; margin: 0 0 2px; }
+#vh-opp-kanban ul.vh-kb-hist li::before, .vh-kb-full ul.vh-kb-hist li::before { display: none; }
+.vh-kb-hist .vh-kb-ht { overflow-wrap: anywhere; }
+.vh-kb-hn { flex-basis: 100%; opacity: .75; overflow-wrap: anywhere; }
+.vh-kb-hmore { opacity: .5; font-size: 9.5px; }
+#vh-opp-kanban ul.vh-kb-pts-l li, .vh-kb-full ul.vh-kb-pts-l li { margin: 0 0 2px; }
+/* Thema als Gruppe */
+.vh-kb-grp { display: flex; flex-direction: column; gap: 6px; padding: 4px 0 2px 6px; border-left: 2px solid color-mix(in srgb, var(--vh-pan-acc) 30%, transparent); flex: none; }
+.vh-kb-gh { align-self: flex-start; }
+.vh-kb-gt { font-size: 10px; opacity: .7; overflow-wrap: anywhere; padding: 0 2px; }
+/* Entscheidung an der Karte */
+.vh-kb-dec { display: flex; flex-direction: column; gap: 3px; padding-top: 4px; border-top: 1px solid var(--vh-btn-border); }
+.vh-kb-q { font-size: 10.5px; color: var(--vh-btn-fg-hov); overflow-wrap: anywhere; }
+/* Sprung ins Entscheidungs-Panel: Frage kurz markieren */
+.vh-dec-it.vh-kb-flash { outline: 2px solid var(--vh-warm); outline-offset: 2px; border-radius: 6px; }
+
+/* Handy (Bottom-Sheet): Spalten als waagerecht wischbare Leiste, die nächste Spalte schaut hervor */
+html.vh-phone .vh-kb { scroll-snap-type: x mandatory; gap: 10px; }
+html.vh-phone .vh-kb-col { flex: 0 0 min(280px, 84%); min-width: 0; scroll-snap-align: start; }
+html.vh-phone .vh-kb-t { font-size: 13px; }
+html.vh-phone .vh-kb-m, html.vh-phone .vh-kb-ch, html.vh-phone .vh-kb-det, html.vh-phone .vh-kb-src, html.vh-phone .vh-kb-prf { font-size: 11.5px; }
+html.vh-phone .vh-kb-col h3 { font-size: 11px; }
+/* Kopf: Zähler bricht um statt abgeschnitten zu werden; Aufklapp-Knöpfe ohne die globale Knopf-Fläche */
+#vh-opp-kanban .vh-opp-ttl { white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; }
+#vh-opp-kanban .vh-kb-tg, #vh-opp-kanban .vh-kb-gh { background: none; border: 0; box-shadow: none; border-radius: 4px; }
+/* Abschnitt Entscheidungen: Board des Calls (decisions.js) oben, darunter Einträge aus früheren Calls */
+.vh-kb-dech { flex: none; min-width: 0; }
+.vh-kb-sub.vh-kb-earlier { margin-top: 6px; flex: none; }
+/* Einzelspalte (nur Entscheidungen, voice.html vhKbSingle): Knopf "Ganzes Kanban" über der Spalte */
+.vh-kb-btn.vh-kb-fullb, .vh-kb-btn.vh-kb-oldb { align-self: flex-start; flex: none; margin: 0 0 6px; }
+/* Einzelspalte am Handy: die Spalte nutzt die ganze Breite (kein Platz für die nächste Spalte nötig) */
+html.vh-phone #vh-opp-kanban.vh-kb-deconly .vh-kb-col { flex: 1 1 auto; }

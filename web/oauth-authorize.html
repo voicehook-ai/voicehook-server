@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath d=%22M20 4.5 37 35.5H3Z%22 fill=%22none%22 stroke=%22%236dc9d9%22 stroke-width=%223.5%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<title>voicehook · Anmelden</title>
+<style>
+/* Anmelden bei einem voicehook-Produkt (OIDC, Produktentscheidung 05.11.2026). Look wie web/device.html. */
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+[hidden]{ display:none !important; }
+:root{
+  --vh-bg-0:#000000; --vh-fg-0:#f4f4f7; --vh-fg-2:#8a8a93; --vh-fg-3:#55555f;
+  --vh-teal:#6dc9d9; --vh-warm:#f2a65a; --vh-ok:#5fd39a;
+  --vh-mono:"Geist Mono","JetBrains Mono","SF Mono",Menlo,monospace;
+  --vh-btn-bg:rgba(0,0,0,.42); --vh-btn-bg-hover:rgba(0,0,0,.58);
+  --vh-btn-border:rgba(255,255,255,.10); --vh-btn-border-hov:rgba(255,255,255,.30);
+  --vh-btn-fg:rgba(255,255,255,.85); --vh-btn-fg-hov:#fff;
+  --vh-panel:rgba(255,255,255,.03); --vh-bg-glow:#0d1015; --vh-cta-fg:#000;
+}
+body.theme-light{
+  --vh-bg-0:#f4f4f7; --vh-fg-0:#0b0b0f; --vh-fg-2:#5c5c66; --vh-fg-3:#888892;
+  --vh-teal:#1f8fa3; --vh-warm:#b8641a; --vh-ok:#1f8a55;
+  --vh-btn-bg:rgba(255,255,255,.55); --vh-btn-bg-hover:rgba(255,255,255,.78);
+  --vh-btn-border:rgba(0,0,0,.10); --vh-btn-border-hov:rgba(0,0,0,.32);
+  --vh-btn-fg:rgba(0,0,0,.78); --vh-btn-fg-hov:#000;
+  --vh-panel:rgba(0,0,0,.03); --vh-bg-glow:#ffffff; --vh-cta-fg:#fff;
+}
+html{ min-height:100%; }
+body{
+  min-height:100vh; min-height:100dvh;
+  background:radial-gradient(ellipse at 50% 0%, var(--vh-bg-glow) 0%, var(--vh-bg-0) 70%) fixed, var(--vh-bg-0);
+  color:var(--vh-fg-0); font-family:var(--vh-mono); font-size:13px; line-height:1.5;
+  display:flex; flex-direction:column; align-items:center;
+  padding:calc(72px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));
+}
+.brand{
+  position:absolute; top:calc(22px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%);
+  font-size:13px; letter-spacing:.02em; color:var(--vh-fg-0); font-weight:500; z-index:5; white-space:nowrap;
+  display:flex; align-items:center; padding-top:3px;
+}
+.brand a{ color:inherit; text-decoration:none; display:flex; align-items:center; }
+.vh-dlt{display:block;width:.75em;height:.75em;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linejoin:round;overflow:visible;}
+.brand a .tld{ white-space:pre; }
+.brand .dlt{ color:var(--vh-teal); font-size:18px; line-height:1; display:inline-flex; margin-right:6px; font-weight:400; }
+.brand .tld,.brand .by{ color:var(--vh-fg-3); font-weight:400; } .brand .by{ margin:0 6px; }
+#btn-theme{
+  position:absolute; top:calc(14px + env(safe-area-inset-top,0px)); right:14px; width:38px; height:38px; z-index:6;
+  display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:50%;
+  background:var(--vh-btn-bg); border:1px solid var(--vh-btn-border); color:var(--vh-btn-fg);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .15s;
+}
+#btn-theme:hover{ background:var(--vh-btn-bg-hover); border-color:var(--vh-btn-border-hov); color:var(--vh-btn-fg-hov); }
+#btn-theme svg{ width:17px; height:17px; }
+.wrap{ width:100%; max-width:480px; display:flex; flex-direction:column; gap:18px; }
+h1{ font-size:14px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--vh-fg-2); text-align:center; margin-bottom:4px; }
+.panel{ border:1px solid var(--vh-btn-border); background:var(--vh-panel); border-radius:14px; padding:20px 16px; display:flex; flex-direction:column; gap:16px; min-width:0; }
+.hint{ font-size:11.5px; color:var(--vh-fg-3); line-height:1.55; }
+.q{ font-size:15px; line-height:1.45; color:var(--vh-fg-0); text-align:center; }
+.dev{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 12px; border:1px solid var(--vh-btn-border); border-radius:10px; text-align:center; }
+.dev .name{ font-size:16px; font-weight:600; overflow-wrap:anywhere; }
+.dev .lbl{ font-size:11px; color:var(--vh-fg-3); letter-spacing:.04em; }
+.dev .code{ font-size:20px; letter-spacing:.18em; color:var(--vh-teal); font-weight:600; }
+.status{ font-size:12px; min-height:17px; color:var(--vh-fg-2); text-align:center; }
+.status.err{ color:var(--vh-warm); }
+.status.ok{ color:var(--vh-ok); }
+.status:empty{ min-height:0; margin-top:-16px; }
+.btn{
+  appearance:none; font:inherit; font-size:13px; min-height:44px; padding:0 16px; border-radius:10px; cursor:pointer;
+  background:transparent; color:var(--vh-fg-0); border:1px solid var(--vh-btn-border-hov); letter-spacing:.02em;
+  transition:background .12s, border-color .12s, filter .12s; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; text-decoration:none;
+}
+.btn:hover{ background:var(--vh-btn-bg-hover); }
+.btn.primary{ background:var(--vh-teal); color:var(--vh-cta-fg); border-color:var(--vh-teal); font-weight:600; }
+.btn.primary:hover{ filter:brightness(1.08); }
+.btn:disabled{ opacity:.42; cursor:not-allowed; filter:none; }
+.btn:focus-visible, input:focus-visible{ outline:2px solid var(--vh-teal); outline-offset:2px; }
+.row{ display:flex; gap:8px; align-items:stretch; flex-wrap:wrap; }
+.row > .btn{ flex:1 1 140px; }
+.row > input{ flex:1 1 160px; }
+input[type=text]{
+  font-family:var(--vh-mono); font-size:16px; min-height:44px; padding:0 12px; border-radius:10px; min-width:0;
+  border:1px solid var(--vh-btn-border-hov); background:transparent; color:var(--vh-fg-0); color-scheme:dark;
+  text-transform:uppercase; letter-spacing:.12em;
+}
+body.theme-light input{ color-scheme:light; }
+@media (max-width:359px){ .brand .by, #t-brand{ display:none; } }   /* schmal: Marke frei vom Theme-Knopf, Titel steht in h1 */
+.tagline{ margin-top:auto; padding-top:28px; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--vh-fg-3); }
+</style>
+</head>
+<body>
+<script src="/konto-theme.js"></script>
+<div class="brand"><a href="/"><span class="dlt"><svg class="vh-dlt" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 4.5 37 35.5H3Z"/></svg></span><span>by</span><span class="tld"> voicehook</span></a><span class="by">·</span><span id="t-brand">Anmelden</span></div>
+<button id="btn-theme" type="button" aria-label="Hell oder dunkel" title="Hell oder dunkel"></button>
+
+<main class="wrap">
+  <h1 id="t-h1">Anmelden</h1>
+  <div class="panel" id="v-login" hidden>
+    <p class="q"><span class="c-name"></span> möchte dich mit deinem voicehook-Konto anmelden.</p>
+    <a class="btn primary" id="login-go" href="/login">Bei voicehook anmelden</a>
+  </div>
+  <div class="panel" id="v-ask" hidden>
+    <p class="q"><span class="c-name"></span> möchte dich mit deinem voicehook-Konto anmelden.</p>
+    <p class="hint">Weitergegeben werden nur deine Konto-Nummer und deine E-Mail <span id="mail"></span>. Kein Zugriff auf Guthaben, Calls oder Agenten.</p>
+    <div class="row">
+      <button class="btn primary" type="button" id="btn-allow">Erlauben</button>
+      <button class="btn" type="button" id="btn-deny">Ablehnen</button>
+    </div>
+    <div class="status" id="ask-msg" role="status" aria-live="polite"></div>
+  </div>
+  <div class="panel" id="v-bad" hidden>
+    <p class="q">Diese Anmeldung gilt nicht. Geh zurück und versuch es noch einmal.</p>
+    <a class="btn" href="/">Zu voicehook</a>
+  </div>
+</main>
+<div class="tagline">Talk with your agents</div>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search), $ = function (i) { return document.getElementById(i); };
+  var token = ''; try { token = localStorage.getItem('vh-wallet-v1') || ''; } catch (e) {}
+  var p = {}; ['client_id', 'redirect_uri', 'response_type', 'scope', 'state', 'nonce', 'code_challenge', 'code_challenge_method'].forEach(function (k) { p[k] = q.get(k) || ''; });
+  var show = function (id) { ['v-login', 'v-ask', 'v-bad'].forEach(function (v) { $(v).hidden = v !== id; }); };
+  var decide = function (allow) {
+    $('btn-allow').disabled = $('btn-deny').disabled = true;
+    fetch('/api/oauth/authorize', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Wallet-Token': token }, body: JSON.stringify(Object.assign({ allow: allow }, p)) })
+      .then(function (r) { if (!r.ok) throw r; return r.json(); })
+      .then(function (d) { location.replace(d.redirect); })
+      .catch(function (r) {
+        if (r && r.status === 401) { show('v-login'); return; }
+        $('btn-allow').disabled = $('btn-deny').disabled = false;
+        $('ask-msg').className = 'status err'; $('ask-msg').textContent = 'Das hat nicht geklappt. Versuch es noch einmal.';
+      });
+  };
+  $('login-go').href = '/login?next=' + encodeURIComponent(location.pathname + location.search);
+  $('btn-allow').onclick = function () { decide(true); };
+  $('btn-deny').onclick = function () { decide(false); };
+  fetch('/api/oauth/client?client_id=' + encodeURIComponent(p.client_id) + '&redirect_uri=' + encodeURIComponent(p.redirect_uri))
+    .then(function (r) { if (!r.ok) throw r; return r.json(); })
+    .then(function (c) {
+      document.querySelectorAll('.c-name').forEach(function (e) { e.textContent = c.name; });
+      if (!token) { show('v-login'); return; }
+      return fetch('/api/me', { headers: { 'X-Wallet-Token': token } }).then(function (r) { return r.json(); }).then(function (m) {
+        if (!m.email_verified) { show('v-login'); return; }
+        $('mail').textContent = m.email_masked || ''; show('v-ask');
+      });
+    })
+    .catch(function () { show('v-bad'); });
+})();
+</script>
+</body>
+</html>

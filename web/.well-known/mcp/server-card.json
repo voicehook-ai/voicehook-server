@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "io.github.voicehook-ai/voicehook",
+  "version": "1.0.0",
+  "title": "voicehook.ai",
+  "description": "See which of your coding agents is waiting on a decision from you, and answer it.",
+  "websiteUrl": "https://voicehook.ai",
+  "icons": [
+    {
+      "src": "https://voicehook.ai/brand/voicehook-icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    },
+    {
+      "src": "https://voicehook.ai/brand/voicehook-icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "1024x1024"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://voicehook.ai/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional. `Bearer <agent key>` of a voicehook account; create_call then opens the call under that account. The server works without this header.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

