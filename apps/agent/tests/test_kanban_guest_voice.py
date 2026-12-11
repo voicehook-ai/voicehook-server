@@ -11,7 +11,7 @@ import asyncio
 from agent import decisions as dm
 from agent.agenda import Agenda
 
-from .test_kanban_live import GAST, MINE, INHABER, _setup
+from .test_kanban_live import GAST, INHABER, MINE, _setup
 
 OPTS = ["Neue Karte anlegen", "Zu Karte zwoelf dazu"]
 

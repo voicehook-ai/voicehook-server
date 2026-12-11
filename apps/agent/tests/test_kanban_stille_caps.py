@@ -10,7 +10,7 @@ from agent import board
 from agent import kanban_live as kl
 from agent import kanban_store as ks
 
-from .test_kanban_live import ACC, MINE, INHABER, OWNER, _act, _acts, _settle, _setup, _status
+from .test_kanban_live import ACC, INHABER, MINE, OWNER, _act, _acts, _settle, _setup, _status
 
 # --- board_lines: kein Delta-Budget mehr, Deckel sichtbar -----------------------------------
 

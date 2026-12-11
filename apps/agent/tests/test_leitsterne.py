@@ -423,7 +423,7 @@ def test_worker_verteilt_inhaber_voll_gast_nur_titel_ping_und_delta_hook():
     from agent import kanban_live as kl
 
     from .test_kanban_live import ACC as KACC
-    from .test_kanban_live import GAST, MINE, INHABER, _settle, _setup
+    from .test_kanban_live import GAST, INHABER, MINE, _settle, _setup
 
     async def go():
         live, _hub, lp, room, _acc = _setup(INHABER, GAST, MINE)
