@@ -21,6 +21,6 @@ def test_style_sync_merge_js():
     node = shutil.which("node")
     if node is None:
         pytest.skip("node fehlt")
-    r = subprocess.run([node, "--test", str(JS_TEST)], capture_output=True, text=True, timeout=60)
+    r = subprocess.run([node, "--test", "--test-reporter=tap", str(JS_TEST)], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stdout[-4000:] + r.stderr[-2000:]
     assert "# fail 0" in r.stdout
