@@ -22,7 +22,7 @@ from agent.relay import RelayAgent, build_relay_handlers
 from agent.statustakt import TAKT_MARK
 from agent.tests.test_status_takt import Clock, TaktSession
 
-K, A, M = "koordinatorcrown-devbox-2b91", "claudecrown-bridge-a3c4", "macbookagent-bridge-87b3"
+K, A, M = "koordinator-devbox-2b91", "claude-bridge-a3c4", "macbookagent-bridge-87b3"
 LABELS = {K: "Koordinator devbox", A: "Claude devbox", M: "MacBook-Agent"}
 LINE_A = "07:29:40 Bash: Ruff und Pytest laufen lassen"
 LINE_M = "07:35:10 Edit: Ende-zu-Ende-Test angelegt"
